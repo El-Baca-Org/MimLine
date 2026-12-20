@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3f0e8" />
+    <meta
+      name="description"
+      content="MimLine: Bir varlığın içini, çevresini ve değişen hareket kurallarını inceleyen açık Python modeli."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2319211d'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='40' fill='%23f3f0e8' font-style='italic'%3EM%3C/text%3E%3C/svg%3E" />
+    <title>MimLine — Bir'den sonsuza</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="nav-wrap">
+      <nav class="nav" aria-label="Ana navigasyon">
+        <a class="brand" href="#" aria-label="MimLine ana sayfa">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>MimLine</span>
+        </a>
+        <div class="nav-links">
+          <a href="#model">Model</a>
+          <a href="#movement">Atılım</a>
+          <a href="#research">Araştırma</a>
+          <a href="#start">Başlangıç</a>
+        </div>
+        <a class="nav-action" href="https://github.com/El-Baca-Org/MimLine" target="_blank" rel="noreferrer">
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Açık araştırma modeli</p>
+          <h1>Bir'den başlayan<br /><em>yönleri keşfet.</em></h1>
+          <p class="hero-lede">
+            MimLine, bir varlığın iç yapısını, çevresini ve zaman içindeki değişimini
+            seçilebilir cihetler ve hareket kurallarıyla modellenir.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#start">Hızlı başlangıç <span>→</span></a>
+            <a class="button button-text" href="README.tr.md">Dokümanı oku <span>↗</span></a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="MimLine örnek yön şeması">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="axis axis-plus"><span>+4 Bahçe</span></div>
+          <div class="axis axis-minus"><span>−3 Hücre</span></div>
+          <div class="axis axis-time"><span>^3 Bir hafta</span></div>
+          <div class="center-node">
+            <span class="node-kicker">MERKEZ</span>
+            <strong>1</strong>
+            <span class="node-name">Elma</span>
+          </div>
+          <div class="map-node node-plus"><span>+2</span><b>Dal</b></div>
+          <div class="map-node node-minus"><span>−2</span><b>Meyve eti</b></div>
+          <div class="map-node node-time"><span>^2</span><b>Bugün</b></div>
+        </div>
+      </section>
+
+      <section class="ticker" aria-label="MimLine tanımı">
+        <div class="ticker-track">
+          <span>Varlık</span><i>✦</i><span>Cihet</span><i>✦</i><span>Atılım</span><i>✦</i>
+          <span>Tabiat</span><i>✦</i><span>Ufuk</span><i>✦</i><span>Varlık</span><i>✦</i>
+          <span>Cihet</span><i>✦</i><span>Atılım</span><i>✦</i><span>Tabiat</span><i>✦</i><span>Ufuk</span>
+        </div>
+      </section>
+
+      <section class="section model" id="model">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Kavramsal model</p>
+          <h2>Her varlık,<br /><em>kendi çizgisiyle</em> başlar.</h2>
+        </div>
+
+        <div class="model-grid">
+          <article class="model-card card-dark">
+            <span class="card-number">01</span>
+            <div class="line-demo" aria-hidden="true">
+              <span class="horizon">0</span>
+              <span class="line-dot line-minus">−2</span>
+              <span class="line-one">1</span>
+              <span class="line-dot line-plus">+2</span>
+              <span class="horizon">0</span>
+            </div>
+            <h3>Bir merkezdir</h3>
+            <p>Elma, nokta veya varlık ne olursa olsun <strong>1</strong>, varlığın kendisiyle başlar.</p>
+          </article>
+
+          <article class="model-card card-cream">
+            <span class="card-number">02</span>
+            <div class="direction-mark" aria-hidden="true">
+              <div><span>−</span><small>İçeri</small></div>
+              <div class="direction-center">1</div>
+              <div><span>+</span><small>Dışarı</small></div>
+            </div>
+            <h3>Cihetler anlam kazanır</h3>
+            <p>İşaretler karşıtlık değil; iç yapı, çevre veya zaman gibi seçilen anlamları temsil eder.</p>
+          </article>
+
+          <article class="model-card card-orange">
+            <span class="card-number">03</span>
+            <div class="horizon-mark" aria-hidden="true">
+              <span>0</span><i></i><strong>1</strong><i></i><span>0</span>
+            </div>
+            <h3>Sıfır ufuktur</h3>
+            <p>0, sıfır atılım değildir. Sonlu çizimin iki ucundaki sınır olmayan sınırı gösterir.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section movement" id="movement">
+        <div class="movement-copy">
+          <p class="eyebrow eyebrow-light"><span></span> Hareket biçimleri</p>
+          <h2>Adil mi, ardışık mı?</h2>
+          <p>
+            Bir atılımın sonucu, merkezden mi hesaplanır yoksa bir önceki adıma mı dayanır?
+            MimLine iki bağımlılığı ayırt eder.
+          </p>
+
+          <div class="mode-tabs" role="tablist" aria-label="Atılım türü">
+            <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="direct">
+              <span>01</span> Adil atılım
+            </button>
+            <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="sequential">
+              <span>02</span> Ardışık atılım
+            </button>
+          </div>
+        </div>
+
+        <div class="movement-demo">
+          <div class="demo-header">
+            <span id="demoLabel">+4 doğrudan 1’den hesaplanır</span>
+            <button id="rerunDemo" type="button" aria-label="Animasyonu tekrar oynat">↻</button>
+          </div>
+          <div class="demo-line" id="demoLine" aria-live="polite">
+            <div class="demo-node start"><span>Merkez</span><strong>1</strong></div>
+            <div class="demo-track">
+              <i></i><i></i><i></i>
+            </div>
+            <div class="demo-node target" id="demoTarget">
+              <span id="targetLabel">Hedef</span><strong id="targetValue">+4 · 2</strong>
+            </div>
+          </div>
+          <div class="demo-result">
+            <span>Sonuç</span>
+            <strong id="demoResult">2</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="section research" id="research">
+        <div class="research-top">
+          <div>
+            <p class="eyebrow"><span></span> Üç cihetli pilot deney</p>
+            <h2>Gürültülü bir işaret,<br /><em>ne kadar işe yarar?</em></h2>
+          </div>
+          <p>
+            Küçük, tekrar üretilebilir bir arama probleminde doğruluk değiştikçe
+            beklenen yol uzunluğu incelenir.
+          </p>
+        </div>
+
+        <div class="research-panel">
+          <div class="chart-controls">
+            <div>
+              <span>İşaret doğruluğu</span>
+              <strong id="accuracyValue">%75</strong>
+            </div>
+            <input id="accuracy" type="range" min="0" max="100" value="75" step="1" aria-label="İşaret doğruluğu" />
+          </div>
+
+          <div class="chart" aria-label="Politikaların beklenen yol uzunluğu grafiği">
+            <div class="chart-row">
+              <span>Kısa yol</span>
+              <div class="bar-track"><i class="bar short" data-base="20.167" style="--width:67.22%"></i></div>
+              <strong id="shortValue">20.167</strong>
+            </div>
+            <div class="chart-row">
+              <span>İşareti izle</span>
+              <div class="bar-track"><i class="bar follow" data-base="17.5" style="--width:58.33%"></i></div>
+              <strong id="followValue">17.500</strong>
+            </div>
+            <div class="chart-row">
+              <span>Uzun yol</span>
+              <div class="bar-track"><i class="bar long" data-base="22.833" style="--width:76.11%"></i></div>
+              <strong id="longValue">22.833</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="research-facts">
+          <div><strong>30</strong><span>hedef</span></div>
+          <div><strong>7</strong><span>doğruluk seviyesi</span></div>
+          <div><strong>2.520</strong><span>kesin yürütme</span></div>
+          <a href="research/paper.md">Deney makalesini oku <span>→</span></a>
+        </div>
+      </section>
+
+      <section class="section start" id="start">
+        <div class="start-copy">
+          <p class="eyebrow eyebrow-light"><span></span> Hızlı başlangıç</p>
+          <h2>Bir çizgi kur,<br /><em>bir dünyayı tanımla.</em></h2>
+        </div>
+        <div class="code-window">
+          <div class="code-top">
+            <div><i></i><i></i><i></i></div>
+            <span>example.py</span>
+            <button id="copyCode" type="button">Kopyala</button>
+          </div>
+          <pre><code id="codeBlock"><span class="code-purple">from</span> mimline <span class="code-purple">import</span> MimLine
+
+layers = {
+    <span class="code-green">"-"</span>: {<span class="code-orange">2</span>: <span class="code-green">"Meyve eti"</span>, <span class="code-orange">3</span>: <span class="code-green">"Hücre"</span>},
+    <span class="code-green">"+" </span>: {<span class="code-orange">2</span>: <span class="code-green">"Dal"</span>, <span class="code-orange">3</span>: <span class="code-green">"Ağaç"</span>,
+           <span class="code-orange">4</span>: <span class="code-green">"Bahçe"</span>}
+}
+
+apple = MimLine(<span class="code-green">"Elma"</span>, roots=layers,
+                 nature=layers)
+
+<span class="code-purple">print</span>(apple.step(<span class="code-green">"-"</span>, <span class="code-orange">3</span>))</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true">M</span><span>MimLine</span></a>
+      <p>Varlığın kendisinden başlar.</p>
+      <a href="https://github.com/El-Baca-Org/MimLine" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
