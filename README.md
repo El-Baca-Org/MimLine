@@ -1,125 +1,189 @@
 # MimLine
 
-MimLine is an example of a bipolar and multi-dimensional number sequence, where "0" is at the beginning and the end of the sequence, with "1" at the center. In this sequence, "1" is centrally located, with its positive neighbor being "2" and its negative neighbor being "-2". The number "-1" is not present in the sequence but is conceptually positioned in a vertical sub-space: remember, this is purely conceptual.
+[Türkçe](README.tr.md)
 
-The negative space represents the essence or inner content of a numerical object, while the positive space represents its scope or encompassing elements. In scope and essence, each layer represents a different dimension, with each dimension containing its own levels.
+[Conceptual model (Turkish)](research/model.tr.md) · [Paper](research/paper.md) · [Experiment](research/experiment.py) · [Results](research/results.csv)
 
-For example:
-An apple = "1"
-The first-degree essence of the apple (which always represents the sum of all content of the object) = -2
-The second-degree essence of the apple (e.g., its essence in the context of physics) = -3
+In a three-ray search, following a 75% reliable cue reduced expected travel by 13.22% relative to scanning the shorter remaining ray first. At 50% reliability it increased travel by 6.61%. The decision changed the itinerary. Direct and mixed representations of the same itinerary had equal travel costs.
 
-For the dimension example, if we take -3 (again using the apple):
-[-3[0,1]] = Here, we see that it is analyzed in two parts physically. For these two numbers, we can give the following examples:
-0 = its mass
-1 = its speed
+**MimLine starts with the entity itself.** If we study an apple, `1` is that apple. We begin with its existence. The negative of One, `-1`, has no position on the line. In every direction, `2` names the first move from One.
 
-The positive aspect will be explained later.
-
-## Features
-
-- `name`: Represents the name of the example.
-- `centerArray`: Holds an array referred to as the central array.
-- `dimensional_centerArray`: Holds a dimensional central array.
-
-## Installation
-
-No additional installation is required. You can use the code directly.
-
-## Usage
-
-The following example demonstrates how to use the MimLine class:
-
-```python
-# Example usage
-line = MimLine("Example", inEnd=2, outEnd=1, inDimension=3, outDimension=2)
-line.display()
+```text
+        -3 ← -2 ← 1 → +2 → +3
 ```
 
-## Tests
+## Distance depends on the nature of One
 
-Tests have been created to verify the correct functioning of the MimLine class. The following code example includes the MimLineTest class, which will run 5000 tests:
+The spacing in the diagram is typographical. In `+2`, the sign selects a direction and the numeral identifies the first move. The transition from nonexistence to existence supplies no unit of length. Two entities may have different distances for `+2`. Even for one entity we can choose different shifts in the same direction. For example, we may write `*2` for a four-unit jump in the positive direction. The star labels a variant of the move and carries no multiplication semantics.
+
+The rule for `+3` can be independent of the length of the first move. MimLine therefore assumes no universal number line shared by all entities.
+
+In the two-direction example, `-` can explore the apple’s essence and `+` its surrounding context. A third direction could use `^`, with `^2` as its first move. Adding a direction and varying a shift within one direction are separate choices.
+
+## Root directions and dimension
+
+Rays at 46°, 75° and 160° share the same two coordinates. Labels imply no opposites or reflections. The following route is valid on its own, without a mirrored route.
 
 ```python
-import random
+from mimline import MimLine, Move
 
-class MimLineTest:
-    def __init__(self):
-        self.tests = 5000
+class Planar:
+    angles = {"+": 46, "-": 75, "^": 160}
 
-    def run_tests(self):
-        for i in range(self.tests):
-            print(f"--- Test {i+1} ---")
-            inEnd = random.randint(1, 10)
-            outEnd = random.randint(1, 10)
-            inDimension = random.randint(1, 10)
-            outDimension = random.randint(1, 10)
-            line = MimLine(f"Example{i+1}", inEnd, outEnd, inDimension, outDimension)
-            self.test_mimline(line)
-            print()
+    def moves(self):
+        for direction, order in zip("++^++-", (2, 3, 5, 6, 7, 8)):
+            yield Move(direction, order, "direct")
 
-    def test_mimline(self, line):
-        # Check if there is a zero at the beginning and end
-        if line.centerArray[0] == 0 and line.centerArray[-1] == 0:
-            print("Zero is at the beginning and end.")
+    def direct(self, move):
+        return self.angles[move.direction]
+
+line = MimLine("A", roots=("+", "-", "^"), nature=Planar())
+assert [r.value for r in line.mixed_steps()] == [46, 46, 160, 46, 46, 75]
+```
+
+Supplying `roots` restricts moves to those labels. Omit it for dynamically generated directions. The legacy `centerArray` projects only minus and plus. Use `mixed_steps()` for the full route.
+
+## Zero is the horizon
+
+Counting begins at `1`. Zero has no place among the steps. One stands above zero both horizontally and vertically. The same `0` marks the horizon toward which functions extend in every direction. This “boundary without a boundary” is never a position implied by the end of a finite drawing. Repeating the symbol at both edges creates no connection or cycle.
+
+## Python example
+
+Run from the repository root with Python 3.8+. The distances and the two-component shift for `^` are illustrative.
+
+```python
+from mimline import MimLine
+
+rules = {
+    ("+", "default"): lambda nature, k: nature[k],
+    ("+", "*"): lambda nature, k: 4,
+    ("-", "default"): lambda nature, k: nature[k] / 2,
+    ("^", "default"): lambda nature, k: (0, nature[k]),
+}
+a = MimLine("A", nature={2: 6, 3: 1}, rules=rules)
+b = MimLine("B", nature={2: 9}, rules=rules)
+
+assert a.step("+", 2) == 6
+assert b.step("+", 2) == 9
+assert a.step("+", 2, "*") == 4
+assert a.step("-", 2) == 3
+assert a.step("^", 2) == (0, 6)
+assert a.step("+", 3) == 1
+assert a.centerArray == [-2, 1, 2]
+assert a.horizon_view() == [0, -2, 1, 2, 0]
+```
+
+`step` passes the entity’s nature and the movement order to the selected function. It does not sum results. Missing rules raise `KeyError`. The mathematics of infinite-dimensional shifts remains open.
+
+## Direct and sequential moves
+
+**Adil atılım** is a proposed Turkish name for a direct move. All targets share the same starting point, One, even when distances vary. `step("+", 4)` evaluates `+4` without computing `+2` or `+3`.
+
+**Ardışık atılım** means a sequential move. `sequential_step` starts from One with the first move in the chosen direction and variant. For each subsequent move, `advance` receives the entity’s nature, the order and the previous result. Addition is just one possible transformation.
+
+```python
+from mimline import MimLine
+
+line = MimLine("A", nature={2: 6, 3: 1, 4: 2},
+               rules={("+", "default"): lambda nature, k: nature[k]})
+
+def advance(nature, k, previous):
+    return previous + nature[k]
+
+assert line.step("+", 4) == 2
+assert line.sequential_step("+", 4, advance) == 9  # 6 → 7 → 9
+```
+
+## Mixed moves
+
+The nature of One chooses the direction, target number and mode of each move. Here the seventh move targets `^3`. A direction change can preserve the previous result, and a move in the same direction can start again from One.
+
+```text
+Target    +2       +3          +4       +5          -6          -7          ^3
+Mode      direct   sequential  direct   sequential  sequential  sequential  sequential
+Result    20       23          40       45          39          32          35
+```
+
+In this example direct moves return ten times the target number. Sequential moves subtract the number for `-` and add it otherwise. Thus `+4` yields 40 directly and `^3` takes the previous 32 to 35.
+
+```python
+from itertools import count, islice
+from mimline import MimLine, Move
+
+class Nature:
+    def __init__(self, direct_at):
+        self.direct_at = direct_at
+
+    def moves(self):
+        for k in range(2, 8):
+            direction = "+" if k < 6 else "-"
+            mode = "direct" if k in self.direct_at else "sequential"
+            yield Move(direction, k, mode)
+        yield Move("^", 3, "sequential")
+        for i in count(1):
+            yield Move(f"d{i}", 2, "direct")
+
+    def direct(self, move):
+        return 10 * move.order
+
+    def advance(self, move, previous):
+        delta = -move.order if move.direction == "-" else move.order
+        return previous.value + delta
+
+line = MimLine("A", nature=Nature({2, 4}))
+route = line.mixed_steps()
+first = list(islice(route, 7))
+assert [r.value for r in first] == [20, 23, 40, 45, 39, 32, 35]
+assert next(route).move.direction == "d1"
+```
+
+Each call to `mixed_steps()` starts a fresh route with a direct move. Direct moves use the registered direction and variant rule if available, otherwise `nature.direct(move)`. Sequential moves pass the previous target and value together to `nature.advance`.
+
+The route advances on demand. After `^3` this example generates a new direction at every step. Use `islice` to read finite slices of unbounded routes.
+
+## When a move changes the nature of One
+
+Before yielding each outcome, `mixed_steps()` calls the optional `nature.evolve(outcome)` to update nature in place. The next decision in `moves()` reads the updated state. Here an initial reading of at least 5 selects a direct move to `^3`. A lower reading continues sequentially from `+2` to `+3`.
+
+A direct move can retain the influence of a previous result through nature even though it does not take that result as an argument. New routes also start with the current nature. Create a fresh nature object for independent runs.
+
+```python
+from mimline import MimLine, Move
+
+class Search:
+    def __init__(self, reading):
+        self.reading = reading
+        self.redirect = False
+
+    def moves(self):
+        yield Move("+", 2, "direct")
+        if self.redirect:
+            yield Move("^", 3, "direct")
         else:
-            raise ValueError("There is no zero at the beginning or end.")
+            yield Move("+", 3, "sequential")
 
-        # Check if the value 1 is present in the list
-        if 1 in line.dimensional_centerArray:
-            print("The value 1 is present in the list.")
-        else:
-            raise ValueError("The value 1 is not in the list or has been altered.")
+    def direct(self, move):
+        return self.reading if move.order == 2 else 10
+
+    def advance(self, move, previous):
+        return previous.value + 1
+
+    def evolve(self, outcome):
+        self.redirect = outcome.value >= 5
+
+assert [r.value for r in MimLine("A", nature=Search(6)).mixed_steps()] == [6, 10]
+assert [r.value for r in MimLine("B", nature=Search(4)).mixed_steps()] == [4, 5]
 ```
 
-### Running Tests with the MimLineTest Class
-```python
-test = MimLineTest()
-test.run_tests()
-```
+**Migration.** Both `centerArray` and `dimensional_centerArray` now omit endpoint zeros. Use `horizon_view()` for the earlier drawing. Arrays show only two directions. Zeros inside nested lists are Python indices. Call `display()` to print.
 
-Errors resulting from the tests will be shown by raising a ValueError. If the tests pass successfully, no output will be produced.
+Reproduce the experiment and run tests from the repository root.
+
+```sh
+python3 -B -m research.experiment
+python3 -B -m unittest discover -s math-T
+```
 
 ## License
 
 This project is licensed under the T1 License. To obtain the license or for more information, please contact me directly. If I am not reachable, it should be considered that no license has been granted.
-
-## Philosophical Background, Horizon, and Potential of MimLine
-
-Understanding the conceptual underpinnings of MimLine reveals its connections to deep philosophical and mathematical ideas, offering a unique perspective on number, dimensionality, and analysis. This section explores these connections and the potential horizons MimLine opens.
-
-### Bipolarity, Dialectics, and the Dance of Opposites
-
-MimLine's structure, with "0" at both the beginning and end of its sequence and "1" at the center, flanked by positive ("scope") and negative ("essence") neighbors (e.g., +2 and -2 for 1), evokes the philosophical concept of **bipolarity** and the **dialectic**.
-
-*   **Hegelian Dialectic:** The German philosopher G.W.F. Hegel described reality and thought as developing through a process of thesis, antithesis, and synthesis. MimLine's central "1" (an entity like an "apple") can be seen as a thesis. Its negative "essence" values (-2, -3, etc.) and positive "scope" values (+2, +3, etc.) can be interpreted as antithetical aspects that define and articulate the "1". The entity itself, understood through these bipolar aspects, becomes a richer synthesis. Hegel's concept of *Aufheben* (to sublate, meaning to overcome while preserving) is relevant: the "1" is "overcome" in its simplicity but "preserved" and understood more deeply through its essential content and encompassing scope.
-*   **Unity of Opposites:** Philosophers like Heraclitus emphasized the harmony and tension of opposites as fundamental to reality. MimLine's positive/negative poles, and the placement of "0" as both origin and terminus, can be seen as a representation of this dynamic interplay.
-
-### Multi-Dimensionality, Essence, and Levels of Analysis
-
-MimLine introduces "dimensionality" where "each layer represents a different dimension, with each dimension containing its own levels." This resonates with several ontological concepts:
-
-*   **Hierarchical Ontology & Mereology:** Ontology, the study of being, often explores how reality is structured.
-    *   **Mereology**, the theory of parts and wholes, is directly applicable. MimLine's "first-degree essence (-2)" is described as "the sum of all content of the object," a clear mereological claim. Subsequent "degrees of essence" (e.g., -3 for "its essence in the context of physics") represent further, perhaps more specific, part-whole analyses or layers of abstraction.
-    *   **Hierarchical Ontologies** (e.g., Nicolai Hartmann, who structured reality into inanimate, biological, psychological, and spiritual levels) propose that reality consists of different strata, where higher levels depend on lower ones. MimLine's "layers" and "levels" within dimensions suggest such a stratified analysis of its central numerical object. The example `[-3[0,1]]` (where -3 is a physical dimension of an apple, and 0 and 1 are its mass and speed) illustrates a hierarchical breakdown within a specific dimension of essence.
-*   **Substance-Attribute Ontology:** A traditional view in metaphysics sees reality composed of substances (things that exist independently) and attributes (properties or qualities of those substances). In MimLine, the central "1" (the "apple") can be viewed as the substance, while the values in its "essence" and "scope" dimensions, and the levels within them (like "mass" or "speed"), function as its attributes or properties, analyzed at various conceptual depths.
-
-### The Unique Roles of "0" and "1"
-
-*   **Zero (0) - The Void and Horizon:** In MimLine, "0" is uniquely positioned at the "beginning and the end of the sequence."
-    *   Historically and philosophically, zero (from Sanskrit *śūnya* - "void," "empty") has represented not just a quantity but also concepts of nothingness, potentiality, or a boundary. Its dual placement in MimLine could symbolize the origin from which an entity ("1") emerges and the horizon or undifferentiated state to which it might return or by which it is bounded. It acts as the additive identity (`x + 0 = x`), a point of neutrality.
-    *   The ancient Greek philosophical difficulty with "non-being" highlights the conceptual depth of zero. MimLine embraces "0" as a fundamental structural element.
-*   **One (1) - Unity and The Monad:** "1" is "centrally located" in MimLine, representing the specific entity under analysis (e.g., "an apple").
-    *   Mathematically, "1" is the multiplicative identity (`1 * n = n`) and the first positive integer, the unit from which others are generated.
-    *   Philosophically, "1" (or "The One," the "Monad" in Pythagorean and Neoplatonic thought, e.g., Plotinus) often symbolizes unity, the origin or source of all being, or the fundamental indivisible unit. MimLine's "1" is this defined, particular entity, the focal point whose complex "essence" and "scope" are then elaborated through the sequence.
-
-### Potential and Horizon
-
-MimLine's structure, while conceptual, offers a novel framework with potential applications:
-
-*   **Modeling Complex Systems:** Its bipolar and multi-dimensional nature could be adapted to model systems where entities are defined by internal constituents (essence), external relations (scope), and various levels of analytical detail.
-*   **Conceptual Analysis:** The framework could be used as a tool for breaking down complex concepts into their constituent parts and contextual relationships, akin to formal ontological analysis in information science.
-*   **Alternative Computational Models:** While the README focuses on its conceptual nature, the structured arrays and dimensional parameters hint at possibilities for computational implementation, perhaps leading to new ways of representing and manipulating data that inherently capture these bipolar and multi-level characteristics.
-*   **Philosophical Exploration:** MimLine can serve as a new "language" or model to explore age-old philosophical questions about the nature of objects, their properties, their internal complexity, and their relationship to broader contexts.
-
-By integrating these mathematical and philosophical ideas, MimLine aims to provide a richer, more nuanced way of representing and understanding the multifaceted nature of defined entities.

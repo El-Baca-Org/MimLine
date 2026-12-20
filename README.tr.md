@@ -1,125 +1,189 @@
 # MimLine
 
-MimLine, "0"ın dizinin başında ve sonunda yer aldığı, "1"in ise merkezde bulunduğu çift kutuplu ve çok boyutlu bir sayı dizisi örneğidir. Bu dizide "1" merkezi bir konumda olup, pozitif komşusu "2", negatif komşusu ise "-2"dir. "-1" sayısı dizide mevcut değildir ancak kavramsal olarak dikey bir alt uzayda konumlandırılmıştır: unutmayın, bu tamamen kavramsal bir durumdur.
+[English](README.md)
 
-Negatif uzay, bir sayısal nesnenin özünü veya içsel içeriğini temsil ederken, pozitif uzay onun kapsamını veya kuşatan unsurlarını temsil eder. Kapsam ve özde, her katman farklı bir boyutu, her boyut da kendi seviyelerini içerir.
+[Kavramsal model](research/model.tr.md) · [Makale](research/paper.md) · [Deney kodu](research/experiment.py) · [Sonuçlar](research/results.csv)
 
-Örneğin:
-Bir elma = "1"
-Elmanın birinci derece özü (her zaman nesnenin tüm içeriğinin toplamını temsil eder) = -2
-Elmanın ikinci derece özü (örneğin, fizik bağlamındaki özü) = -3
+Üç kollu arama deneyinde %75 güvenilir bir ipucunu izlemek, kısa kalan kolu önce taramaya göre beklenen yolu %13,22 azalttı. %50 güvenilirlikte aynı karar maliyeti %6,61 artırdı. Kazanç hangi kolun seçildiğine bağlıydı. Aynı rotanın adil ve karma gösterimleri aynı yol maliyetini verdi.
 
-Boyut örneği için, -3'ü ele alırsak (yine elmayı kullanarak):
-[-3[0,1]] = Burada, fiziksel olarak iki bölümde analiz edildiğini görüyoruz. Bu iki sayı için şu örnekleri verebiliriz:
-0 = kütlesi
-1 = hızı
+**MimLine, varlığın kendisinden başlar.** Bir elmayı inceliyorsak `1` o elmadır. Elmanın var olmadan önceki hâlinden yola çıkmayız. `-1`, Bir’in negatifidir ve çizgide yer almaz. Bir’den hangi cihete yönelirsek yönelelim ilk atılımı `2` ile adlandırırız.
 
-Pozitif yönü daha sonra açıklanacaktır.
-
-## Özellikler
-
-- `name`: Örnek adını temsil eder.
-- `centerArray`: Merkezi dizi olarak adlandırılan bir diziyi tutar.
-- `dimensional_centerArray`: Boyutsal bir merkezi diziyi tutar.
-
-## Kurulum
-
-Ek bir kurulum gerekmez. Kodu doğrudan kullanabilirsiniz.
-
-## Kullanım
-
-Aşağıdaki örnek, MimLine sınıfının nasıl kullanılacağını gösterir:
-
-```python
-# Örnek kullanım
-line = MimLine("Örnek", inEnd=2, outEnd=1, inDimension=3, outDimension=2)
-line.display()
+```text
+        -3 ← -2 ← 1 → +2 → +3
 ```
 
-## Testler
+## Mesafe Bir’in tabiatına bağlıdır
 
-MimLine sınıfının doğru çalıştığını doğrulamak için testler oluşturulmuştur. Aşağıdaki kod örneği, 5000 test çalıştıracak olan MimLineTest sınıfını içerir:
+Şemadaki eşit boşluklar yalnızca yazıyı okunur kılar. `+2` içindeki `+` ciheti, `2` ilk atılımı gösterir. Bu atılımın uzunluğunu yokluktan varlığa geçişle ölçmeyiz. İki farklı varlığın `+2`si farklı mesafeler verebilir. Aynı varlık için aynı cihette birden çok kaydırma fonksiyonu da seçebiliriz. Örneğin dört birim zıplayan bir `+2`ye `*2` diyebiliriz. Buradaki yıldız çarpma işlemi değildir.
+
+`+3` için de ayrı bir kural seçilebilir. İlk atılımın uzunluğu sonraki atılımın uzunluğunu belirlemez. Dolayısıyla bütün varlıklar için geçerli tek bir sayı doğrusu varsaymıyoruz.
+
+İki cihetli örnekte `-` ile elmanın özüne, `+` ile onu kuşatan kapsama yönelebiliriz. Üçüncü bir cihete `^` dersek onun ilk atılımı `^2` olur. Cihet sayısını artırmakla aynı cihetteki kaydırmayı değiştirmek farklı seçimlerdir.
+
+## Kök cihetler ve boyut
+
+Bir düzlemde 46°, 75° ve 160° doğrultularının her biri ayrı bir cihet olabilir. Üçü de aynı iki koordinatı kullanır. Etiketler karşıtlık veya yansıma tanımlamaz. Aşağıdaki rota kendi başına geçerlidir. Bir aynası olması gerekmez.
 
 ```python
-import random
+from mimline import MimLine, Move
 
-class MimLineTest:
-    def __init__(self):
-        self.tests = 5000
+class Planar:
+    angles = {"+": 46, "-": 75, "^": 160}
 
-    def run_tests(self):
-        for i in range(self.tests):
-            print(f"--- Test {i+1} ---")
-            inEnd = random.randint(1, 10)
-            outEnd = random.randint(1, 10)
-            inDimension = random.randint(1, 10)
-            outDimension = random.randint(1, 10)
-            line = MimLine(f"Örnek{i+1}", inEnd, outEnd, inDimension, outDimension)
-            self.test_mimline(line)
-            print()
+    def moves(self):
+        for direction, order in zip("++^++-", (2, 3, 5, 6, 7, 8)):
+            yield Move(direction, order, "direct")
 
-    def test_mimline(self, line):
-        # Başında ve sonunda sıfır olup olmadığını kontrol et
-        if line.centerArray[0] == 0 and line.centerArray[-1] == 0:
-            print("Başında ve sonunda sıfır var.")
+    def direct(self, move):
+        return self.angles[move.direction]
+
+line = MimLine("A", roots=("+", "-", "^"), nature=Planar())
+assert [r.value for r in line.mixed_steps()] == [46, 46, 160, 46, 46, 75]
+```
+
+`roots` verildiğinde bu küme dışındaki cihetler reddedilir. Verilmediğinde cihetler hareket sırasında üretilebilir. Eski `centerArray` yalnızca eksi ve artı cihetlerini gösterir. Tüm rota için `mixed_steps()` kullanın.
+
+## Sıfır ufuktur
+
+Çizgide saymaya `1` ile başlarız. `0` adımlar arasında yer almaz. Bir, yatayda da dikeyde de sıfırın üstündedir. Her cihette fonksiyonlarla uzandığımız ufku aynı `0` ile gösteririz. Bu “sınır olmayan sınır”, sonlu çizimin bittiği yerde ulaştığımız bir konum değildir. İki uçta aynı işaretin görünmesi bir uçtan diğerine geçiş ya da döngü tanımlamaz.
+
+## Python örneği
+
+Python 3.8+ ile depo kökünde çalıştırın. Aşağıdaki mesafeler ve `^` için seçilen iki bileşenli kaydırma yalnızca örnektir.
+
+```python
+from mimline import MimLine
+
+rules = {
+    ("+", "default"): lambda nature, k: nature[k],
+    ("+", "*"): lambda nature, k: 4,
+    ("-", "default"): lambda nature, k: nature[k] / 2,
+    ("^", "default"): lambda nature, k: (0, nature[k]),
+}
+a = MimLine("A", nature={2: 6, 3: 1}, rules=rules)
+b = MimLine("B", nature={2: 9}, rules=rules)
+
+assert a.step("+", 2) == 6
+assert b.step("+", 2) == 9
+assert a.step("+", 2, "*") == 4
+assert a.step("-", 2) == 3
+assert a.step("^", 2) == (0, 6)
+assert a.step("+", 3) == 1
+assert a.centerArray == [-2, 1, 2]
+assert a.horizon_view() == [0, -2, 1, 2, 0]
+```
+
+`step` seçilen fonksiyona varlığın tabiatını ve atılım sırasını verir. Sonuçları toplamaz. Tanımsız kurallar için `KeyError` verir. Sonsuz boyutlu kaydırmaların matematiği henüz açık bir araştırma konusudur.
+
+## Adil ve ardışık atılım
+
+**Adil atılım** için önerilen “adil” sözü, her hedefin aynı başlangıcı paylaşmasını ifade eder. Mesafeler farklı olabilir. `step("+", 4)` doğrudan Bir’den `+4`ü hesaplar. `+2` ve `+3`ün sonuçlarına ihtiyaç duymaz.
+
+**Ardışık atılım** da Bir’den başlar. `sequential_step` önce seçilen cihet ve çeşitle ilk atılımı hesaplar. Ardından her aşamada `advance` fonksiyonuna Bir’in tabiatını, sırayı ve önceki sonucu verir. Aşağıdaki örnekte toplama kullanıyoruz. Başka dönüşümler de seçilebilir.
+
+```python
+from mimline import MimLine
+
+line = MimLine("A", nature={2: 6, 3: 1, 4: 2},
+               rules={("+", "default"): lambda nature, k: nature[k]})
+
+def advance(nature, k, previous):
+    return previous + nature[k]
+
+assert line.step("+", 4) == 2
+assert line.sequential_step("+", 4, advance) == 9  # 6 → 7 → 9
+```
+
+## Karma atılım
+
+Bir’in tabiatı her harekette ciheti, hedef numarasını ve atılım biçimini seçer. Örneğin aşağıdaki yedinci hareketin hedefi `^3`. Cihet değişirken önceki sonuç korunabilir. Aynı cihette kalırken de yeniden Bir’den hareket edilebilir.
+
+```text
+Hedef     +2       +3       +4       +5       -6       -7       ^3
+Biçim     adil     ardışık  adil     ardışık  ardışık  ardışık  ardışık
+Sonuç     20       23       40       45       39       32       35
+```
+
+Bu örnekte adil atılım hedef numarasının on katını verir. Ardışık atılımda seçilen kural `-` için numarayı çıkarır, diğer cihetlerde ekler. Dolayısıyla `+4` doğrudan 40 verir ve `^3` önceki 32 üzerinden 35’e ulaşır.
+
+```python
+from itertools import count, islice
+from mimline import MimLine, Move
+
+class Nature:
+    def __init__(self, direct_at):
+        self.direct_at = direct_at
+
+    def moves(self):
+        for k in range(2, 8):
+            direction = "+" if k < 6 else "-"
+            mode = "direct" if k in self.direct_at else "sequential"
+            yield Move(direction, k, mode)
+        yield Move("^", 3, "sequential")
+        for i in count(1):
+            yield Move(f"d{i}", 2, "direct")
+
+    def direct(self, move):
+        return 10 * move.order
+
+    def advance(self, move, previous):
+        delta = -move.order if move.direction == "-" else move.order
+        return previous.value + delta
+
+line = MimLine("A", nature=Nature({2, 4}))
+route = line.mixed_steps()
+first = list(islice(route, 7))
+assert [r.value for r in first] == [20, 23, 40, 45, 39, 32, 35]
+assert next(route).move.direction == "d1"
+```
+
+Her `mixed_steps()` çağrısı yeni bir rota başlatır. İlk hareket adildir. Adil atılımda kayıtlı bir cihet ve çeşit kuralı varsa o kullanılır, yoksa `nature.direct(move)` çağrılır. Ardışık atılımda `nature.advance` önceki hedefi ve sonucunu birlikte alır.
+
+Rota istek üzerine ilerler. Örnekte `^3`ten sonra her adımda yeni bir cihet üretilir. Sınırsız rotalardan sonlu kesitler almak için `islice` kullanın.
+
+## Atılım Bir’in tabiatını değiştirdiğinde
+
+`mixed_steps()` her sonucu kullanıcıya vermeden önce varsa `nature.evolve(outcome)` çağrısını yapar. Bu fonksiyon tabiatı yerinde günceller. `moves()` bir sonraki hedefi seçerken güncel tabiatı okur. Örnekte ilk ölçüm 5 veya üzerindeyse Bir’den `^3`e adil atılım yapılır. Daha küçükse `+2`den `+3`e ardışık devam edilir.
+
+Adil atılım önceki sayısal sonucu girdi olarak almaz. Ancak o sonucun tabiatta bıraktığı etkiyi taşıyabilir. Yeni bir rota da mevcut tabiatla başlar. Bağımsız deneyler için yeni bir tabiat nesnesi oluşturun.
+
+```python
+from mimline import MimLine, Move
+
+class Search:
+    def __init__(self, reading):
+        self.reading = reading
+        self.redirect = False
+
+    def moves(self):
+        yield Move("+", 2, "direct")
+        if self.redirect:
+            yield Move("^", 3, "direct")
         else:
-            raise ValueError("Başında veya sonunda sıfır yok.")
+            yield Move("+", 3, "sequential")
 
-        # Listede 1 değerinin olup olmadığını kontrol et
-        if 1 in line.dimensional_centerArray:
-            print("Listede 1 değeri mevcut.")
-        else:
-            raise ValueError("Listede 1 değeri yok veya değiştirilmiş.")
+    def direct(self, move):
+        return self.reading if move.order == 2 else 10
+
+    def advance(self, move, previous):
+        return previous.value + 1
+
+    def evolve(self, outcome):
+        self.redirect = outcome.value >= 5
+
+assert [r.value for r in MimLine("A", nature=Search(6)).mixed_steps()] == [6, 10]
+assert [r.value for r in MimLine("B", nature=Search(4)).mixed_steps()] == [4, 5]
 ```
 
-### MimLineTest Sınıfı ile Testleri Çalıştırma
-```python
-test = MimLineTest()
-test.run_tests()
-```
+**Önceki sürümden geçiş.** `centerArray` ve `dimensional_centerArray` artık uçlarda sıfır taşımaz. Eski çizim için `horizon_view()` kullanın. Diziler yalnızca iki ciheti gösterir. Alt listelerdeki sıfırlar Python indisleridir. Yazdırmak için `display()` çağırın.
 
-Testlerden kaynaklanan hatalar ValueError yükseltilerek gösterilecektir. Testler başarıyla geçerse herhangi bir çıktı üretilmeyecektir.
+Deneyi yeniden üretmek ve testleri çalıştırmak için depo kökünde şu komutları kullanın.
+
+```sh
+python3 -B -m research.experiment
+python3 -B -m unittest discover -s math-T
+```
 
 ## Lisans
 
 Bu proje T1 Lisansı altında lisanslanmıştır. Lisansı edinmek veya daha fazla bilgi için lütfen doğrudan benimle iletişime geçin. Eğer ulaşılamazsam, herhangi bir lisans verilmediği kabul edilmelidir.
-
-## MimLine'ın Felsefi Arka Planı, Ufku ve Potansiyeli
-
-MimLine'ın kavramsal temellerini anlamak, onun derin felsefi ve matematiksel fikirlerle olan bağlantılarını ortaya koyar ve sayı, boyutsallık ve analize benzersiz bir bakış açısı sunar. Bu bölüm, bu bağlantıları ve MimLine'ın açtığı potansiyel ufukları incelemektedir.
-
-### İki Kutupluluk, Diyalektik ve Karşıtların Dansı
-
-MimLine'ın, dizinin hem başında hem de sonunda "0" bulunan ve merkezde "1" yer alan, pozitif ("kapsam") ve negatif ("öz") komşularla (örneğin, 1 için +2 ve -2) çevrili yapısı, felsefi **iki kutupluluk** ve **diyalektik** kavramlarını çağrıştırır.
-
-*   **Hegelci Diyalektik:** Alman filozof G.W.F. Hegel, gerçekliğin ve düşüncenin tez, antitez ve sentez süreciyle geliştiğini tanımlamıştır. MimLine'ın merkezi "1"i (bir "elma" gibi bir varlık) bir tez olarak görülebilir. Negatif "öz" değerleri (-2, -3, vb.) ve pozitif "kapsam" değerleri (+2, +3, vb.), "1"i tanımlayan ve ifade eden antitetik yönler olarak yorumlanabilir. Bu iki kutuplu yönleriyle anlaşılan varlığın kendisi, daha zengin bir sentez haline gelir. Hegel'in *Aufheben* (aşmak, koruyarak üstesinden gelmek) kavramı burada önemlidir: "1", basitliğinde "aşılır" ancak temel içeriği ve kapsayıcı kapsamı aracılığıyla "korunur" ve daha derinden anlaşılır.
-*   **Karşıtların Birliği:** Heraklitos gibi filozoflar, gerçekliğin temeli olarak karşıtların uyumunu ve gerilimini vurgulamışlardır. MimLine'ın pozitif/negatif kutupları ve "0"ın hem başlangıç hem de bitiş noktası olarak yerleştirilmesi, bu dinamik etkileşimin bir temsili olarak görülebilir.
-
-### Çok Boyutluluk, Öz ve Analiz Düzeyleri
-
-MimLine, "her katmanın farklı bir boyutu temsil ettiği, her boyutun kendi seviyelerini içerdiği" bir "boyutsallık" sunar. Bu, birkaç ontolojik kavramla örtüşmektedir:
-
-*   **Hiyerarşik Ontoloji ve Mereoloji:** Varlık araştırması olan ontoloji, genellikle gerçekliğin nasıl yapılandığını inceler.
-    *   Parçalar ve bütünler teorisi olan **Mereoloji**, doğrudan uygulanabilir. MimLine'ın "birinci derece özü (-2)", "nesnenin tüm içeriğinin toplamı" olarak tanımlanır ki bu açık bir mereolojik iddiadır. Sonraki "öz dereceleri" (örneğin, "fizik bağlamındaki özü" için -3), daha ileri, belki de daha spesifik, parça-bütün analizlerini veya soyutlama katmanlarını temsil eder.
-    *   **Hiyerarşik Ontolojiler** (örneğin, gerçekliği cansız, biyolojik, psikolojik ve ruhsal seviyelere ayıran Nicolai Hartmann), gerçekliğin farklı katmanlardan oluştuğunu, üst seviyelerin alt seviyelere bağlı olduğunu öne sürer. MimLine'ın boyutlar içindeki "katmanları" ve "seviyeleri", merkezi sayısal nesnesinin böyle bir katmanlı analizini önerir. `[-3[0,1]]` örneği (-3'ün bir elmanın fiziksel bir boyutu olduğu ve 0 ile 1'in onun kütlesi ve hızı olduğu), özün belirli bir boyutu içinde hiyerarşik bir dökümü göstermektedir.
-*   **Töz-Nitelik Ontolojisi:** Metafiziğin geleneksel bir görüşü, gerçekliği bağımsız olarak var olan tözlerden (şeyler) ve bu tözlerin niteliklerinden (özellikler veya vasıflar) oluşmuş olarak görür. MimLine'da, merkezi "1" ("elma"), töz olarak görülebilirken, "öz" ve "kapsam" boyutlarındaki değerler ve bunların içindeki seviyeler ("kütle" veya "hız" gibi), çeşitli kavramsal derinliklerde analiz edilen nitelikleri veya özellikleri olarak işlev görür.
-
-### "0" ve "1"in Benzersiz Rolleri
-
-*   **Sıfır (0) - Boşluk ve Ufuk:** MimLine'da "0", benzersiz bir şekilde "dizinin başında ve sonunda" konumlandırılmıştır.
-    *   Tarihsel ve felsefi olarak sıfır (Sanskritçe *śūnya* - "boşluk", "ıssızlık"), sadece bir niceliği değil, aynı zamanda hiçlik, potansiyellik veya bir sınır kavramlarını da temsil etmiştir. MimLine'daki ikili yerleşimi, bir varlığın ("1") ortaya çıktığı kökeni ve geri dönebileceği veya sınırlandığı ufku veya farklılaşmamış durumu sembolize edebilir. Toplamsal etkisiz eleman (`x + 0 = x`) olarak, bir tarafsızlık noktası görevi görür.
-    *   Antik Yunan felsefesinin "yokluk" ile ilgili zorluğu, sıfırın kavramsal derinliğini vurgular. MimLine, "0"ı temel bir yapısal unsur olarak benimser.
-*   **Bir (1) - Birlik ve Monad:** "1", MimLine'da "merkezi olarak konumlandırılmıştır" ve analiz edilen belirli varlığı (örneğin, "bir elma") temsil eder.
-    *   Matematiksel olarak "1", çarpımsal etkisiz elemandır (`1 * n = n`) ve diğerlerinin üretildiği birim olan ilk pozitif tam sayıdır.
-    *   Felsefi olarak "1" (veya "Bir", Pisagorcu ve Yeni Platoncu düşüncede "Monad", örn. Plotinus) genellikle birliği, tüm varlığın kökenini veya kaynağını ya da temel bölünemez birimi sembolize eder. MimLine'ın "1"i, karmaşık "özü" ve "kapsamı" daha sonra dizi aracılığıyla detaylandırılan bu tanımlanmış, belirli bir varlıktır, odak noktasıdır.
-
-### Potansiyel ve Ufuk
-
-MimLine'ın yapısı, kavramsal olmakla birlikte, potansiyel uygulamaları olan yeni bir çerçeve sunar:
-
-*   **Karmaşık Sistemlerin Modellenmesi:** İki kutuplu ve çok boyutlu doğası, varlıkların iç bileşenler (öz), dış ilişkiler (kapsam) ve çeşitli analitik detay seviyeleri ile tanımlandığı sistemleri modellemek için uyarlanabilir.
-*   **Kavramsal Analiz:** Çerçeve, karmaşık kavramları kurucu parçalarına ve bağlamsal ilişkilerine ayırmak için bir araç olarak kullanılabilir, bilgi bilimindeki biçimsel ontolojik analize benzer şekilde.
-*   **Alternatif Hesaplama Modelleri:** README kavramsal doğasına odaklanırken, yapılandırılmış diziler ve boyutsal parametreler, bu iki kutuplu ve çok seviyeli özellikleri doğal olarak yakalayan verileri temsil etmenin ve işlemenin yeni yollarına yol açabilecek hesaplama uygulaması olasılıklarına işaret etmektedir.
-*   **Felsefi Keşif:** MimLine, nesnelerin doğası, özellikleri, içsel karmaşıklıkları ve daha geniş bağlamlarla ilişkileri hakkındaki eski felsefi soruları keşfetmek için yeni bir "dil" veya model olarak hizmet edebilir.
-
-Bu matematiksel ve felsefi fikirleri bütünleştirerek MimLine, tanımlanmış varlıkların çok yönlü doğasını temsil etmenin ve anlamanın daha zengin, daha incelikli bir yolunu sunmayı amaçlamaktadır.
