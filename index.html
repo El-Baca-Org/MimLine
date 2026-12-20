@@ -20,10 +20,10 @@
           <span>MimLine</span>
         </a>
         <div class="nav-links">
-          <a href="#model">Model</a>
-          <a href="#movement">Atılım</a>
-          <a href="#research">Araştırma</a>
-          <a href="#start">Başlangıç</a>
+          <a href="#directions">Model</a>
+          <a href="#semantics">Atılım</a>
+          <a href="#experiment-details">Araştırma</a>
+          <a href="#api">Python API</a>
         </div>
         <a class="nav-action" href="https://github.com/El-Baca-Org/MimLine" target="_blank" rel="noreferrer">
           GitHub <span aria-hidden="true">↗</span>
@@ -38,7 +38,7 @@
           <h1>Bir'den başlayan<br /><em>yönleri keşfet.</em></h1>
           <p class="hero-lede">
             MimLine, bir varlığın iç yapısını, çevresini ve zaman içindeki değişimini
-            seçilebilir cihetler ve hareket kurallarıyla modellenir.
+            seçilebilir cihetler ve hareket kurallarıyla modelleyen açık bir Python araştırma projesidir.
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="#start">Hızlı başlangıç <span>→</span></a>
@@ -153,54 +153,6 @@
         </div>
       </section>
 
-      <section class="section research" id="research">
-        <div class="research-top">
-          <div>
-            <p class="eyebrow"><span></span> Üç cihetli pilot deney</p>
-            <h2>Gürültülü bir işaret,<br /><em>ne kadar işe yarar?</em></h2>
-          </div>
-          <p>
-            Küçük, tekrar üretilebilir bir arama probleminde doğruluk değiştikçe
-            beklenen yol uzunluğu incelenir.
-          </p>
-        </div>
-
-        <div class="research-panel">
-          <div class="chart-controls">
-            <div>
-              <span>İşaret doğruluğu</span>
-              <strong id="accuracyValue">%75</strong>
-            </div>
-            <input id="accuracy" type="range" min="0" max="100" value="75" step="1" aria-label="İşaret doğruluğu" />
-          </div>
-
-          <div class="chart" aria-label="Politikaların beklenen yol uzunluğu grafiği">
-            <div class="chart-row">
-              <span>Kısa yol</span>
-              <div class="bar-track"><i class="bar short" data-base="20.167" style="--width:67.22%"></i></div>
-              <strong id="shortValue">20.167</strong>
-            </div>
-            <div class="chart-row">
-              <span>İşareti izle</span>
-              <div class="bar-track"><i class="bar follow" data-base="17.5" style="--width:58.33%"></i></div>
-              <strong id="followValue">17.500</strong>
-            </div>
-            <div class="chart-row">
-              <span>Uzun yol</span>
-              <div class="bar-track"><i class="bar long" data-base="22.833" style="--width:76.11%"></i></div>
-              <strong id="longValue">22.833</strong>
-            </div>
-          </div>
-        </div>
-
-        <div class="research-facts">
-          <div><strong>30</strong><span>hedef</span></div>
-          <div><strong>7</strong><span>doğruluk seviyesi</span></div>
-          <div><strong>2.520</strong><span>kesin yürütme</span></div>
-          <a href="research/paper.md">Deney makalesini oku <span>→</span></a>
-        </div>
-      </section>
-
       <section class="section start" id="start">
         <div class="start-copy">
           <p class="eyebrow eyebrow-light"><span></span> Hızlı başlangıç</p>
@@ -216,15 +168,230 @@
 
 layers = {
     <span class="code-green">"-"</span>: {<span class="code-orange">2</span>: <span class="code-green">"Meyve eti"</span>, <span class="code-orange">3</span>: <span class="code-green">"Hücre"</span>},
-    <span class="code-green">"+" </span>: {<span class="code-orange">2</span>: <span class="code-green">"Dal"</span>, <span class="code-orange">3</span>: <span class="code-green">"Ağaç"</span>,
+    <span class="code-green">"+"</span>: {<span class="code-orange">2</span>: <span class="code-green">"Dal"</span>, <span class="code-orange">3</span>: <span class="code-green">"Ağaç"</span>,
            <span class="code-orange">4</span>: <span class="code-green">"Bahçe"</span>}
 }
 
 apple = MimLine(<span class="code-green">"Elma"</span>, roots=layers,
-                 nature=layers)
+    nature=layers, rules={
+        (d, <span class="code-green">"default"</span>): lambda data, n, key=d: data[key][n]
+        for d in layers
+    })
 
 <span class="code-purple">print</span>(apple.step(<span class="code-green">"-"</span>, <span class="code-orange">3</span>))</code></pre>
         </div>
+      </section>
+
+      <section class="section deep-dive" id="directions">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Modelin temelleri</p>
+          <h2>Etiketler yönü söyler;<br /><em>geometriyi değil.</em></h2>
+        </div>
+        <div class="deep-grid">
+          <article class="prose-card">
+            <span class="card-number">04 / CIHETLER</span>
+            <h3>Bir düzlemde, istediğin kadar yön</h3>
+            <p>Kök cihetler, modelin kullanabileceği yön etiketleridir. Düzlemde üç ayrı doğrultuyu 46°, 75° ve 160° seçmek için üç boyut gerekmez: üçü de aynı iki koordinatı kullanır. Etiketler <code>+</code>, <code>-</code> ve <code>^</code> sadece isimdir; zıtlık, eksen veya yansıma anlamını kendiliğinden taşımaz.</p>
+            <img class="directions-image" src="docs/directions.svg" alt="Bir merkezden düzlemde 46, 75 ve 160 derece doğrultularına giden üç ayrı ışın" />
+            <p>Örneğin 46° ışınının tam tersi 226° olur; bu doğrultu örnek kümede yoktur. <code>-</code> etiketini 75° için kullanmak onu 46°'nin karşıtı yapmaz. Etiket değişimi, rotayı tersine çevirme ve geometrik yansıma ayrı işlemlerdir.</p>
+          </article>
+          <article class="prose-card">
+            <span class="card-number">05 / SİMETRİ</span>
+            <h3>Karşıtlık bir seçimdir</h3>
+            <p>Her cihetin farklı bir karşıtı olsun ve karşıtlık işlemini iki kez uygulamak başlangıca döndürsün istiyorsak, sonlu cihet sayısı çift olmalıdır: öğeler ikili eşleşir. Üç öğeyle bu özel eşleme kurulamaz. Ancak bir yansıma bir ciheti sabit bırakıp diğer ikisini değiştirebilir; üçlü dönüşüm de <code>+ → − → ^ → +</code> biçiminde tanımlanabilir.</p>
+            <div class="diagram-box"><span>Asimetrik rota</span><strong>+2 → +3 → ^5 → +6 → +7 → −8</strong><small>Tek başına geçerlidir; ayna rotası gerekmez.</small></div>
+            <p>Bu dönüşümlerin etiketlerde tanımlanması, seçilen geometride geçerli olmalarını garanti etmez. Geometriyle uyum ayrıca sınanır.</p>
+          </article>
+          <article class="prose-card">
+            <span class="card-number">06 / MESAFE</span>
+            <h3><code>+2</code> evrensel bir uzaklık değildir</h3>
+            <p><code>+2</code> içindeki sayı ilk atılım etiketidir; uzaklığın birimi değildir. İki varlığın <code>+2</code> sonucu farklı olabilir. Tek varlıkta aynı cihetin farklı kural çeşitleri de farklı sonuçlar üretebilir.</p>
+            <div class="distance-compare">
+              <span>A <i style="--units:6"></i><b>6</b></span>
+              <span>B <i style="--units:9"></i><b>9</b></span>
+              <span>A · * <i style="--units:4"></i><b>4</b></span>
+            </div>
+            <p>Yıldız bir çarpma işlemi değil, o cihette seçilen başka bir kuralın etiketi. MimLine bütün varlıklar için ortak mesafe formülü varsaymaz.</p>
+          </article>
+          <article class="prose-card">
+            <span class="card-number">07 / UFUK</span>
+            <h3>Sıfır, adımların arasında değildir</h3>
+            <div class="horizon-equation"><span>0</span><i>···</i><span>−4</span><b>←</b><span>−3</span><b>←</b><span>−2</span><b>←</b><strong>1</strong><b>→</b><span>+2</span><b>→</b><span>+3</span><i>···</i><span>0</span></div>
+            <p>Sayım varlığın kendisini gösteren <code>1</code>'den başlar. <code>0</code> bir atılım ya da ulaşılan sonlu uç değildir. Çizimin iki yanında aynı ufuk işareti görünmesi bir döngü veya uçtan uca geçiş kurmaz.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section deep-dive alternate" id="semantics">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Atılım semantiği</p>
+          <h2>Bir’den hesapla,<br /><em>ya da sonucu taşı.</em></h2>
+        </div>
+        <div class="semantics-layout">
+          <div class="semantics-copy">
+            <article>
+              <span class="chapter-index">01</span>
+              <div><h3>Adil / doğrudan atılım</h3><p><code>step(direction, order, variant)</code>, hedefi doğrudan Bir’in mevcut tabiatından hesaplar. <code>+4</code> için <code>+2</code> ve <code>+3</code> sonuçlarının önceden hesaplanması gerekmez. “Adil” adı her hedefin aynı başlangıç noktası Bir’i paylaşmasını anlatır; mesafelerin eşit olduğu anlamına gelmez.</p></div>
+            </article>
+            <article>
+              <span class="chapter-index">02</span>
+              <div><h3>Ardışık atılım</h3><p><code>sequential_step</code>, aynı cihette ilk <code>+2</code> değerini alır; sonra <code>advance(nature, k, previous)</code> fonksiyonu önceki sonucu bir sonraki atılıma taşır. Toplama yalnızca bir örnektir; dönüşümü model yazarı belirler.</p></div>
+            </article>
+            <article>
+              <span class="chapter-index">03</span>
+              <div><h3>Karma rota</h3><p><code>nature.moves()</code> her adım için cihet, hedef numarası, usul ve isteğe bağlı çeşit üretir. Doğrudan adımlar Bir’den, ardışık adımlar önceki <code>Outcome</code>'dan hesaplanır. Cihet değişince önceki değer korunabilir; aynı cihette de doğrudan Bir’e dönülebilir.</p></div>
+            </article>
+            <article>
+              <span class="chapter-index">04</span>
+              <div><h3>Geri bildirimle değişen tabiat</h3><p>Her sonuçtan sonra isteğe bağlı <code>nature.evolve(outcome)</code> çağrılır. Böylece bir sonraki hareketi seçen üretici güncellenmiş tabiatı okuyabilir. Doğrudan hesap önceki sayısal sonucu parametre olarak almasa da, sonucun tabiatta bıraktığı etkiyi kullanabilir.</p></div>
+            </article>
+          </div>
+          <div class="route-visual">
+            <div class="route-head"><span>Örnek karma rota</span><small>çıktı</small></div>
+            <div class="route-row"><span>Hedef</span><b>+2</b><b>+3</b><b>+4</b><b>+5</b><b>−6</b><b>−7</b><b>^3</b></div>
+            <div class="route-row"><span>Usul</span><em>adil</em><em>ardışık</em><em>adil</em><em>ardışık</em><em>ardışık</em><em>ardışık</em><em>ardışık</em></div>
+            <div class="route-row"><span>Değer</span><strong>20</strong><strong>23</strong><strong>40</strong><strong>45</strong><strong>39</strong><strong>32</strong><strong>35</strong></div>
+            <div class="route-arrow">Bir → +2 → +3&nbsp;&nbsp; · &nbsp;&nbsp;Bir → +4 → +5 → −6 → −7 → ^3</div>
+            <p>Program rotayı sırayla ziyaret eder; hesaplama bağımlılığı aynı olmak zorunda değildir. <code>+4</code>, ziyaret sırası üçüncü olsa da doğrudan Bir’den hesaplanır.</p>
+          </div>
+        </div>
+        <div class="code-columns">
+          <div class="code-window">
+            <div class="code-top"><div><i></i><i></i><i></i></div><span>doğrudan ve ardışık.py</span></div>
+            <pre><code>from mimline import MimLine
+
+line = MimLine("A", nature={2: 6, 3: 1, 4: 2},
+    rules={("+", "default"): lambda n, k: n[k]})
+
+def advance(nature, k, previous):
+    return previous + nature[k]
+
+line.step("+", 4)                    # 2
+line.sequential_step("+", 4, advance) # 9</code></pre>
+          </div>
+          <div class="code-window">
+            <div class="code-top"><div><i></i><i></i><i></i></div><span>cihet ve çeşit.py</span></div>
+            <pre><code>rules = {
+    ("+", "default"): lambda n, k: n[k],
+    ("+", "*"): lambda n, k: 4,
+    ("-", "default"): lambda n, k: n[k] / 2,
+    ("^", "default"): lambda n, k: (0, n[k]),
+}
+line = MimLine("A", nature={2: 6, 3: 1}, rules=rules)
+line.step("+", 2)      # 6
+line.step("+", 2, "*") # 4
+line.step("^", 2)      # (0, 6)</code></pre>
+          </div>
+        </div>
+        <div class="callout"><strong>Sınırsız rota?</strong><span><code>mixed_steps()</code> tembel üreticidir; tümünü listeye çevirmeyin. Sonlu kesit için <code>islice(line.mixed_steps(), 10)</code> kullanın. Her çağrı yeni bir rota üretir ama aynı tabiat nesnesi güncellenmiş olabilir; bağımsız deneyler için yeni bir tabiat oluşturun.</span></div>
+      </section>
+
+      <section class="section deep-dive" id="api">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Python arayüzü</p>
+          <h2>Küçük çekirdek,<br /><em>açık davranışlar.</em></h2>
+        </div>
+        <div class="api-table-wrap">
+          <table class="api-table">
+            <thead><tr><th>Arayüz</th><th>Ne yapar?</th><th>Önemli davranış</th></tr></thead>
+            <tbody>
+              <tr><td><code>MimLine(name, ..., nature, rules, roots)</code></td><td>Varlığı ve hareket kurallarını başlatır.</td><td><code>roots</code> verilirse yalnızca tanımlı cihetler kabul edilir. Verilmezse hareketler yeni cihetler üretebilir.</td></tr>
+              <tr><td><code>step(direction, order, variant)</code></td><td>Bir’den doğrudan hedef hesabı.</td><td>Kayıtlı kural <code>rule(nature, order)</code> biçiminde çağrılır. Eksik kural <code>KeyError</code> verir.</td></tr>
+              <tr><td><code>sequential_step(direction, order, advance)</code></td><td>Önceki sonucu zincirleyerek hesaplar.</td><td>Başlangıç <code>step(..., 2)</code>; sonraki sıra <code>advance(nature, k, previous)</code>.</td></tr>
+              <tr><td><code>mixed_steps()</code></td><td>Tabiatın ürettiği karma rotayı yürütür.</td><td>İlk hareket doğrudan olmalı. Bilinmeyen usul, geçersiz sıra veya tanımlı kök dışı cihet açıkça hata verir.</td></tr>
+              <tr><td><code>Move(direction, order, mode, variant)</code></td><td>Tek rota adımını tarif eder.</td><td>Varsayılan çeşit <code>"default"</code>; sıra en az 2 olmalı.</td></tr>
+              <tr><td><code>Outcome(move, value)</code></td><td>Hareketi hesaplanan değerle birlikte taşır.</td><td>Ardışık fonksiyonlar önceki <code>Outcome</code>'u alır.</td></tr>
+              <tr><td><code>centerArray</code></td><td>Eski iki cihetli sonlu görünüm.</td><td>Ufuk sıfırlarını içermez; yalnızca <code>-</code> ve <code>+</code> projeksiyonudur.</td></tr>
+              <tr><td><code>dimensional_centerArray</code></td><td>Eski boyut dizilerinin iki cihetli görünümü.</td><td>İç listelerdeki sıfırlar Python indisleridir; boyut teorisi veya geometrik koordinat değildir.</td></tr>
+              <tr><td><code>horizon_view()</code></td><td>Ufuk işaretini gösterimin iki ucuna ekler.</td><td><code>[0, *centerArray, 0]</code> üretir; ufka erişildiğini iddia etmez.</td></tr>
+              <tr><td><code>display()</code></td><td>Bilgi ve dizileri yazdırır.</td><td>Yazdırma açıkça çağrılmalıdır.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="validation-grid">
+          <article><span>GÜVENLİ SINIRLAR</span><h3>Geçersiz hedef sessizce geçmez</h3><p>Boş yön etiketi, kök kümesi dışında yön ve 2’den küçük ya da tam sayı olmayan hedef numarası <code>ValueError</code> üretir. Kökler boş, yinelenmiş veya boş etiketli olamaz.</p></article>
+          <article><span>ESKİ GÖRÜNÜM</span><h3>Ufuk artık otomatik eklenmiyor</h3><p>Önceki sürüme göre <code>centerArray</code> ile <code>dimensional_centerArray</code> uçlarında 0 bulunmaz. Eski çizim biçimi için <code>horizon_view()</code> kullanın.</p></article>
+        </div>
+      </section>
+
+      <section class="section experiment-full" id="experiment-details">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Tekrarlanabilir araştırma</p>
+          <h2>Üç ışın, gürültülü ipucu,<br /><em>kesin hesap.</em></h2>
+        </div>
+        <div class="experiment-intro">
+          <p>Deneyin araştırma sorusu: bir arayıcı hedefin hangi kolda olduğunu söyleyen tek bir ikili ipucu aldığında, doğruluğuna ne zaman güvenmeli? Önce sabit düzende yol maliyetini inceler; MimLine’a genel bir üstünlük iddiası çıkarmaz.</p>
+          <div class="experiment-citation"><span>MODEL</span><strong>+ 6 düğüm</strong><strong>− 10 düğüm</strong><strong>^ 14 düğüm</strong></div>
+        </div>
+        <div class="related-work"><strong>Araştırma bağlamı</strong><p>Deney; dönüş maliyetli yıldız araması, kalıcı gürültülü tavsiyeli ağaç araması ve stokastik sıfırlama çalışmalarından esinlenir. MimLine örneğinde önsel dağılım ve ipucu güvenilirliği bilinir; öğrenme yapılmaz. Makale kaynak bağlantıları ve atıflar aşağıdaki makale bağlantısında bulunur.</p><a href="research/paper.md">Kaynaklı makaleyi aç ↗</a></div>
+        <div class="protocol-grid">
+          <article><span>01 · ÖNSEL</span><h3>Hedef dağılımı</h3><p>Hedef üç koldan birinde eşit olasılıkla bulunur. Kol seçildikten sonra o kolun pozitif tam sayı derinlikleri eşit olasılıklıdır: toplam 30 olası hedef.</p></article>
+          <article><span>02 · PROTOKOL</span><h3>Önce artı kolu</h3><p>Arayıcı daima <code>+</code> kolunu önce tarar. Hedef çıkmazsa kalan iki koldan birini gösteren ücretsiz ipucu gelir. İpucu, gerçek kolu <em>p</em> olasılıkla söyler.</p></article>
+          <article><span>03 · MALİYET</span><h3>Hareket ve inceleme ayrı</h3><p>Aynı kolda maliyet derinlik farkıdır. Kol değişiminde eski derinlikten dönüş ve yeni derinliğe gidiş toplanır. Her incelenen düğüm bir probdur; dönüşte tekrar prob sayılmaz.</p></article>
+          <article><span>04 · DURMA</span><h3>Bulunca son</h3><p>Hedef bulunduğunda arama biter; son bir merkeze dönüş ücreti yoktur. Her politika bütün 30 hedefi en fazla 30 probla bulur.</p></article>
+        </div>
+        <div class="policy-section">
+          <div><p class="eyebrow"><span></span> Karşılaştırılan politikalar</p><h3>Altı karar kuralı</h3></div>
+          <div class="policy-list">
+            <div><b>Kısa</b><span>Kalan iki koldan kısa olanı önce tarar.</span></div>
+            <div><b>Uzun</b><span>Kalan iki koldan uzun olanı önce tarar.</span></div>
+            <div><b>İzle</b><span>İpucunun gösterdiği kolu seçer.</span></div>
+            <div><b>Tersine çevir</b><span>İpucunun göstermediği kolu seçer.</span></div>
+            <div><b>Bayes</b><span>İpucunun güvenilirliğini hesaba katar; posteriora göre düşük beklenen kayıplı sırayı seçer.</span></div>
+            <div><b>Doğrudan</b><span>Kısa politikanın aynı rotasını her derinliği Bir’den hesaplayarak temsil eder; yol maliyeti değişmez.</span></div>
+          </div>
+        </div>
+        <div class="derivation">
+          <div><span class="card-number">EŞİKLERİN TÜRETİMİ</span><h3>Bayes politikası ne zaman kısa kolu seçer?</h3></div>
+          <div>
+            <p><code>q</code>, ilk <code>+</code> kolu kaçırıldıktan sonra kısa kalan kolun posterior olasılığı olsun. Kısa kolu önce seçmenin ek beklenen kaybı <code>20(1−q)</code>; uzun kolu önce seçmenin ek kaybı <code>28q</code>. Kısa kol, <code>q ≥ 5/12</code> olduğunda seçilir.</p>
+            <p>Kısa kolu gösteren ipucundan sonra <code>q = p</code>, uzun kolu gösteren ipucundan sonra <code>q = 1−p</code>. Böylece <code>p &lt; 5/12</code> iken ipucunu tersine çevirmek, <code>5/12 ≤ p ≤ 7/12</code> aralığında kısa kol ve <code>p &gt; 7/12</code> iken ipucunu izlemek en iyisidir. Eşiklerde eşitlik vardır.</p>
+            <p>Beklenen yol <code>13.5 + 2W</code>, beklenen prob <code>9.5 + W</code> biçimindedir. Kısa, uzun, izle ve tersine çevir için <code>W</code> sırasıyla <code>10/3</code>, <code>14/3</code>, <code>8(1−p)</code> ve <code>8p</code>. Bayes bu seçeneklerin minimumunu alır. Dört deterministik ipucu eşlemesi bütün seçenekleri kapsar; bunların rastgele karışımı minimumu iyileştiremez.</p>
+          </div>
+        </div>
+        <div class="results-heading">
+          <div><p class="eyebrow"><span></span> Sonuçlar · kenar birimi</p><h3>İpucu doğruluğuna göre beklenen yol</h3></div>
+          <label class="accuracy-control">Doğruluk <strong id="accuracyValue">%75</strong><input id="accuracy" type="range" min="0" max="100" value="75" step="1" aria-label="İpucu doğruluğu yüzde"></label>
+        </div>
+        <div class="research-panel">
+          <div class="chart">
+            <div class="chart-row"><span>Kısa</span><div class="bar-track"><i class="bar short" style="--width:67.22%"></i></div><strong id="shortValue">20.167</strong></div>
+            <div class="chart-row"><span>Uzun</span><div class="bar-track"><i class="bar long" style="--width:76.11%"></i></div><strong id="longValue">22.833</strong></div>
+            <div class="chart-row"><span>İpucunu izle</span><div class="bar-track"><i class="bar follow" style="--width:58.33%"></i></div><strong id="followValue">17.500</strong></div>
+            <div class="chart-row"><span>Tersine çevir</span><div class="bar-track"><i class="bar invert" style="--width:85%"></i></div><strong id="invertValue">25.500</strong></div>
+            <div class="chart-row"><span>Bayes</span><div class="bar-track"><i class="bar bayes" style="--width:58.33%"></i></div><strong id="bayesValue">17.500</strong></div>
+          </div>
+          <div class="chart-notes"><strong id="resultTakeaway">p = 3/4 için ipucunu izlemek en düşük beklenen yolu verir.</strong><p id="probeNote">Bu kesin ağırlıklı sayımdır; 30 hedef, iki ipucu sonucu ve doğruluk seviyeleri 0, 1/4, 5/12, 1/2, 7/12, 3/4, 1 için toplam 2.520 yürütme değerlendirilir. Örnekleme aralığı veya anlamlılık testi gerekmez.</p><span>Bayes eşiği: 5/12 — 7/12</span></div>
+        </div>
+        <div class="data-table-wrap">
+          <div class="table-caption"><strong>Tam sonuç kümesi</strong><span>CSV’deki tüm 42 satır · maliyet ve prob beklentileri</span><a href="research/results.csv" download>CSV indir ↓</a></div>
+          <table class="api-table results-table">
+            <thead><tr><th>İpucu doğruluğu</th><th>Politika</th><th>Beklenen yol</th><th>Beklenen prob</th><th>Kesin yol</th></tr></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <div class="experiment-limit"><strong>Yorum ve sınırlar</strong><p><em>p = 3/4</em>’te ipucunu izlemek kısa-kol politikasına göre beklenen yolu 16/121 (yaklaşık %13,22) azaltır; prob beklentisi 12,833’ten 11,500’e iner. <em>p = 1/2</em>’de ipucunu izlemek yolu 8/121 (yaklaşık %6,61) artırır. Bu sonuçlar belirli önsel, kol uzunlukları, ücretsiz ipucu ve tam kol taraması varsayımlarına bağlıdır. Kısmi taramaya izin veren denetleyiciyle karşılaştırma yapılmamıştır; yazılım hızlanması, genel optimalite veya matematiksel yenilik iddia edilmez. Daha güçlü devam çalışması farklı önselleri ve uzunlukları, ipucu toplama maliyetini ve taramayı yarıda bırakabilen politikaları sınamalıdır.</p></div>
+        <div class="reproduce">
+          <div><span>TEKRAR ÜRET</span><h3>Standart kütüphane yeterli</h3></div>
+          <pre><code>python3 -B -m research.experiment
+python3 -B -m unittest discover -s math-T</code></pre>
+          <p>Deney ağırlıkları <code>fractions.Fraction</code> ile kesin hesaplanır; <code>math-T/test_search.py</code> 13 doğruluk seviyesinde formülleri kontrol eder.</p>
+        </div>
+      </section>
+
+      <section class="section faq-section" id="faq">
+        <div class="section-heading"><p class="eyebrow"><span></span> Sınırlar ve sorular</p><h2>Ne söylüyor?<br /><em>Ne söylemiyor?</em></h2></div>
+        <div class="faq-grid">
+          <article><h3>İlk atılım neden 2?</h3><p><code>1</code> varlığın kendisidir; ilk komşuya <code>2</code> adı verilir. Sayı etiketi tek başına mesafe veya koordinat vermez.</p></article>
+          <article><h3>Adil atılım geçmişi siler mi?</h3><p>Hayır. Önceki sonuç <code>evolve</code> ile tabiatı güncellediyse sonraki doğrudan hesap bu güncel tabiatı kullanır.</p></article>
+          <article><h3>MimLine yeni bir sayı teorisi mi?</h3><p>Hayır. Bu sürüm hareket modeli sunar; sayılar üzerinde kapalı aritmetik, yeni boyut sayma kuralı veya genel matematiksel sonuç tanımlamaz.</p></article>
+          <article><h3>Üç cihet üç boyut mudur?</h3><p>Hayır. Cihet sayısı ve koordinat boyutu farklı seçimlerdir. Üç ışın aynı düzlemde bulunabilir.</p></article>
+          <article><h3>Deney MimLine’ın üstün olduğunu kanıtlıyor mu?</h3><p>Hayır. Sabit bir arama düzeninde karar politikalarını karşılaştırır; aynı karar makinesi MimLine olmadan da uygulanabilir.</p></article>
+          <article><h3>Doğrudan ve ardışık rota aynı maliyette olabilir mi?</h3><p>Aynı düğümleri aynı sırayla ziyaret ediyorlarsa, referans hesaplama biçimi seyahat maliyetini değiştirmez. Bu deneyde ayrı fiziksel sıfırlama ücreti yoktur.</p></article>
+          <article><h3>“Üç cihet karşıt eşleştirilemez” mutlak mı?</h3><p>Bu, her öğeyi farklı bir öğeyle ikili eşleyen ve iki uygulamada özdeşlik veren karşıtlık varsayımı için doğrudur. Başka simetriler, sabit öğeli yansıma veya üçlü dönüşüm tanımlanabilir.</p></article>
+          <article><h3>Bu çalışma nasıl üretildi?</h3><p>Makale, proje sahibinin kavramsal talimatlarından yola çıkan yapay zekâ yardımlı uygulama ve metin içerir. İnsan incelemesi ve yazar onayı henüz beklemektedir; katılımcı veya dış veri kullanılmamıştır.</p></article>
+        </div>
+        <div class="project-links"><a href="README.tr.md">Türkçe README <span>↗</span></a><a href="README.md">English README <span>↗</span></a><a href="research/model.tr.md">Kavramsal model <span>↗</span></a><a href="research/paper.md">Araştırma makalesi <span>↗</span></a><a href="research/experiment.py">Deney kaynak kodu <span>↗</span></a><a href="math-T/test_mimline.py">Çekirdek testleri <span>↗</span></a><a href="math-T/test_search.py">Formül testleri <span>↗</span></a></div>
       </section>
     </main>
 
