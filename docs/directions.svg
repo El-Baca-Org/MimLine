@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320">
+  <title>MimLine · 46°, 75°, 160°</title>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#263950" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="820" height="320" rx="16" fill="#101e31"/>
+  <rect width="820" height="320" rx="16" fill="url(#grid)"/>
+  <g transform="translate(400 262)" fill="none">
+    <path d="M-345 0H345M0 26V-235" stroke="#8fa4bc" stroke-dasharray="6 6"/>
+    <path d="M-200 0a200 200 0 0 1 400 0M-120 0a120 120 0 0 1 240 0" stroke="#38526e"/>
+    <g stroke-width="4" stroke-linecap="round">
+      <path transform="rotate(-46)" d="M0 0H272m-14 -7 14 7-14 7" stroke="#52e5c2"/>
+      <path transform="rotate(-75)" d="M0 0H211m-14 -7 14 7-14 7" stroke="#ffc468"/>
+      <path transform="rotate(-160)" d="M0 0H287m-14 -7 14 7-14 7" stroke="#bbabff"/>
+    </g>
+    <circle r="20" fill="#f5f9ff"/>
+  </g>
+  <g font-family="sans-serif" font-size="23" font-weight="bold">
+    <text x="400" y="270" text-anchor="middle" fill="#101e31">1</text>
+    <text x="600" y="62" fill="#52e5c2">+  46°</text>
+    <text x="464" y="47" fill="#ffc468">−  75°</text>
+    <text x="53" y="144" fill="#bbabff">^  160°</text>
+    <text x="758" y="270" fill="#8fa4bc">x</text>
+    <text x="373" y="39" fill="#8fa4bc">y</text>
+  </g>
+</svg>
