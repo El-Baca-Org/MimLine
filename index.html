@@ -19,12 +19,16 @@
           <span class="brand-mark" aria-hidden="true">M</span>
           <span>MimLine</span>
         </a>
-        <div class="nav-links">
+        <div class="nav-links" id="navLinks">
           <a href="#directions">Model</a>
+          <a href="#apple-example">Elma örneği</a>
           <a href="#semantics">Atılım</a>
           <a href="#experiment-details">Araştırma</a>
           <a href="#api">Python API</a>
         </div>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menüyü aç">
+          <span aria-hidden="true">☰</span>
+        </button>
         <a class="nav-action" href="https://github.com/El-Baca-Org/MimLine" target="_blank" rel="noreferrer">
           GitHub <span aria-hidden="true">↗</span>
         </a>
@@ -110,6 +114,41 @@
             <h3>Sıfır ufuktur</h3>
             <p>0, sıfır atılım değildir. Sonlu çizimin iki ucundaki sınır olmayan sınırı gösterir.</p>
           </article>
+        </div>
+      </section>
+
+      <section class="section apple-explorer" id="apple-example">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Etkileşimli örnek</p>
+          <h2>Bir elma,<br /><em>üç ayrı soru.</em></h2>
+        </div>
+        <div class="apple-explorer-layout">
+          <div class="apple-explorer-copy">
+            <p>Cihetin anlamını modeli kuran kişi seçer. Elma örneğinde eksi iç yapıyı, artı çevreyi, şapka ise zamanı izler. Bir cihet seçerek hedef etiketlerinin ve Python sonucunun nasıl değiştiğini görün.</p>
+            <div class="direction-choices" role="group" aria-label="Elma örneğindeki ciheti seçin">
+              <button class="direction-choice active" type="button" data-direction="-" aria-pressed="true">
+                <strong>−</strong><span>Elmanın içi</span>
+              </button>
+              <button class="direction-choice" type="button" data-direction="+" aria-pressed="false">
+                <strong>+</strong><span>Çevresi</span>
+              </button>
+              <button class="direction-choice" type="button" data-direction="^" aria-pressed="false">
+                <strong>^</strong><span>Zaman</span>
+              </button>
+            </div>
+          </div>
+          <div class="apple-path" id="applePath" aria-live="polite">
+            <div class="apple-path-heading">
+              <span id="applePathLabel">Elmanın içi</span>
+              <code id="appleQuery">apple.step("-", 3)</code>
+            </div>
+            <ol class="apple-route" id="appleRoute">
+              <li><b>1</b><span>Elma</span></li>
+              <li><b>−2</b><span>Meyve eti</span></li>
+              <li><b>−3</b><span>Hücre</span></li>
+            </ol>
+            <div class="apple-result"><span>Sonuç</span><strong id="appleResult">Hücre</strong></div>
+          </div>
         </div>
       </section>
 

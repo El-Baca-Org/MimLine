@@ -6,6 +6,82 @@ const targetLabel = document.getElementById("targetLabel");
 const targetValue = document.getElementById("targetValue");
 const demoResult = document.getElementById("demoResult");
 
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
+
+function setMenuOpen(open) {
+  navLinks.classList.toggle("open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Menüyü kapat" : "Menüyü aç");
+}
+
+menuToggle.addEventListener("click", () => {
+  setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+});
+
+navLinks.addEventListener("click", (event) => {
+  if (event.target.closest("a")) setMenuOpen(false);
+});
+
+document.addEventListener("click", (event) => {
+  if (!navLinks.contains(event.target) && !menuToggle.contains(event.target)) setMenuOpen(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+
+const directionChoices = document.querySelectorAll(".direction-choice");
+const applePathLabel = document.getElementById("applePathLabel");
+const appleQuery = document.getElementById("appleQuery");
+const appleRoute = document.getElementById("appleRoute");
+const appleResult = document.getElementById("appleResult");
+const appleDirections = {
+  "-": {
+    label: "Elmanın içi",
+    points: ["Meyve eti", "Hücre"],
+  },
+  "+": {
+    label: "Çevresi",
+    points: ["Dal", "Ağaç", "Bahçe"],
+  },
+  "^": {
+    label: "Zaman",
+    points: ["Bugün", "Bir hafta sonra"],
+  },
+};
+
+function showAppleDirection(direction) {
+  const { label, points } = appleDirections[direction];
+  directionChoices.forEach((choice) => {
+    const selected = choice.dataset.direction === direction;
+    choice.classList.toggle("active", selected);
+    choice.setAttribute("aria-pressed", String(selected));
+  });
+
+  applePathLabel.textContent = label;
+  appleQuery.textContent = `apple.step("${direction}", ${points.length + 1})`;
+  appleResult.textContent = points[points.length - 1];
+  appleRoute.replaceChildren();
+
+  ["Elma", ...points].forEach((point, index) => {
+    const item = document.createElement("li");
+    const order = document.createElement("b");
+    const name = document.createElement("span");
+    order.textContent = index === 0 ? "1" : `${direction === "-" ? "−" : direction}${index + 1}`;
+    name.textContent = point;
+    item.append(order, name);
+    appleRoute.append(item);
+  });
+}
+
+directionChoices.forEach((choice) => {
+  choice.addEventListener("click", () => showAppleDirection(choice.dataset.direction));
+});
+
 function playDemo(mode) {
   demo.classList.remove("play");
   void demo.offsetWidth;

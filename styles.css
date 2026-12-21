@@ -62,6 +62,7 @@ button, input { font: inherit; }
   transition: right 180ms ease;
 }
 .nav-links a:hover::after { right: 0; }
+.menu-toggle { display: none; }
 .nav-action { border-bottom: 1px solid var(--ink); padding-bottom: 4px; font-size: 14px; font-weight: 700; }
 
 .hero {
@@ -211,6 +212,31 @@ button, input { font: inherit; }
 .horizon-mark i { width: 62px; height: 1px; background: rgba(255,255,255,.7); }
 .horizon-mark strong { width: 72px; height: 72px; display: grid; place-items: center; border: 1px solid white; border-radius: 50%; font: 700 34px Georgia, serif; }
 
+.apple-explorer { padding-top: 40px; }
+.apple-explorer .section-heading { margin-bottom: 34px; }
+.apple-explorer-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: stretch; }
+.apple-explorer-copy > p { max-width: 480px; color: #59615d; font-size: 15px; line-height: 1.8; }
+.direction-choices { display: grid; gap: 9px; margin-top: 28px; }
+.direction-choice { min-height: 58px; display: flex; align-items: center; gap: 16px; padding: 10px 16px; border: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; cursor: pointer; transition: background 160ms ease, color 160ms ease, border-color 160ms ease; }
+.direction-choice strong { width: 32px; color: var(--orange-dark); font: italic 700 23px Georgia, serif; text-align: center; }
+.direction-choice span { font-size: 13px; font-weight: 700; }
+.direction-choice:hover, .direction-choice.active { border-color: var(--ink); background: var(--ink); color: white; }
+.direction-choice.active strong, .direction-choice:hover strong { color: #f09a79; }
+.direction-choice:focus-visible, .menu-toggle:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.apple-path { display: flex; flex-direction: column; min-height: 290px; padding: 28px; background: var(--ink); color: white; }
+.apple-path-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.16); }
+.apple-path-heading > span { font: 700 18px Georgia, serif; }
+.apple-path-heading code { color: #ef9b7d; font-size: 11px; }
+.apple-route { flex: 1; display: flex; align-items: center; gap: 10px; padding: 20px 0; margin: 0; list-style: none; }
+.apple-route li { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 9px; position: relative; text-align: center; }
+.apple-route li:not(:last-child)::after { content: ""; position: absolute; top: 16px; left: calc(50% + 24px); width: calc(100% - 28px); height: 1px; background: rgba(255,255,255,.32); }
+.apple-route b { z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #ef9b7d; border-radius: 50%; color: #ef9b7d; font: italic 700 12px Georgia, serif; }
+.apple-route li:first-child b { border: 0; background: white; color: var(--ink); }
+.apple-route span { color: rgba(255,255,255,.7); font-size: 10px; }
+.apple-result { display: flex; justify-content: space-between; align-items: center; padding-top: 17px; border-top: 1px solid rgba(255,255,255,.16); }
+.apple-result span { color: rgba(255,255,255,.58); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.apple-result strong { color: #ef9b7d; font: italic 700 19px Georgia, serif; }
+
 .movement {
   max-width: none;
   min-height: 580px;
@@ -298,10 +324,15 @@ footer > a:last-child { justify-self: end; font-size: 13px; font-weight: 800; bo
 
 @media (max-width: 900px) {
   .nav-links { display: none; }
+  .nav-links.open { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-direction: column; gap: 0; padding: 6px 28px 18px; border-bottom: 1px solid var(--line); background: var(--paper); box-shadow: 0 16px 24px rgba(25,33,29,.08); }
+  .nav-links.open a { padding: 13px 0; }
+  .nav-links.open a::after { bottom: 7px; }
+  .menu-toggle { width: 40px; height: 40px; display: inline-grid; place-items: center; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 20px; cursor: pointer; }
   .hero { grid-template-columns: 1fr; padding-top: 52px; }
   .hero-copy { max-width: 650px; }
   .hero-visual { margin: 60px 0 0; height: 500px; }
   .section-heading, .research-top { grid-template-columns: 1fr; gap: 18px; }
+  .apple-explorer-layout { grid-template-columns: 1fr; gap: 24px; }
   .model-grid { grid-template-columns: 1fr; }
   .model-card { min-height: 360px; }
   .movement, .start { grid-template-columns: 1fr; gap: 50px; }
@@ -314,6 +345,7 @@ footer > a:last-child { justify-self: end; font-size: 13px; font-weight: 800; bo
   .nav-wrap { height: 72px; }
   .nav { padding: 0 20px; }
   .nav-action { font-size: 12px; }
+  .nav-links.open { padding-right: 20px; padding-left: 20px; }
   .hero { min-height: 0; padding: 48px 20px 40px; }
   .hero h1 { font-size: 54px; letter-spacing: -2.5px; }
   .hero-lede { font-size: 16px; }
