@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e15">
+  <meta name="description" content="MimLine, tanımladığınız kurallara göre bir rotayı adım adım hesaplayan bir Python kütüphanesi. Elma örneğini ve üç koridorlu robot deneyini keşfedin.">
+  <title>MimLine</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./apple.js"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15c-1 0-2-1-2-2V5c0-1 1-2 2-2h8c1 0 2 1 2 2"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="./mark.svg" width="33" height="33" alt="">MimLine</a>
+      <nav id="nav">
+        <a href="#model" data-en="How it works">Nasıl çalışır?</a>
+        <a href="#moves" data-en="Moves">Atılımlar</a>
+        <a href="#experiment" data-en="Robot experiment">Robot deneyi</a>
+        <a href="#resources" data-en="Resources">Kaynaklar</a>
+      </nav>
+      <div class="tools">
+        <div class="lang" role="group" aria-label="Dil / Language">
+          <button lang="tr" aria-label="TR · Türkçe" aria-pressed="true">TR</button>
+          <span aria-hidden="true">/</span>
+          <button lang="en" aria-label="EN · English" aria-pressed="false">EN</button>
+        </div>
+        <a class="github" href="https://github.com/El-Baca-Org/MimLine" aria-label="GitHub">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.9-1.37-3.9-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.73.09-.71.09-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.58-.3-5.29-1.3-5.29-5.74 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.8 0c2.2-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+          </svg>
+          <span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg>
+        </a>
+        <button class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menü / Menu">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap introduction">
+        <div class="intro">
+          <div class="eyebrow"><span data-en="Python research project">Python araştırma projesi</span></div>
+          <h1>MimLine</h1>
+          <p data-en="MimLine is a Python library that follows your rules to calculate a route one step at a time. The result of one step can change which way you go next.">MimLine, tanımladığınız kurallara göre bir rotayı adım adım hesaplayan bir Python kütüphanesi. Her adımın sonucu, bir sonraki adımda hangi yöne gidileceğini değiştirebilir.</p>
+          <a class="use-case" href="#experiment">
+            <span data-en="Can a robot shorten its search by following a clue?">Bir robot ipucunu izlerse hedefe daha kısa yoldan ulaşır mı?</span>
+            <svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <div class="actions">
+            <a class="action primary" href="#model"><span data-en="How it works">Nasıl çalışır?</span><svg class="icon down" aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="action" href="#start"><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><span data-en="Quick start">Hızlı başlangıç</span></a>
+          </div>
+        </div>
+        <div class="figure">
+          <canvas width="1280" height="1040" aria-hidden="true"></canvas>
+          <svg class="guides" aria-hidden="true" viewBox="0 0 640 520">
+            <g class="inside">
+              <path d="M268 230 171 133H66"/><circle cx="268" cy="230" r="4"/>
+            </g>
+            <g class="outside">
+              <path d="M432 157 492 97H583"/><circle cx="432" cy="157" r="4"/>
+            </g>
+            <g class="time">
+              <path d="M405 328 501 424H596"/><circle cx="405" cy="328" r="4"/>
+            </g>
+          </svg>
+          <span class="origin" aria-label="1">1</span>
+          <a href="#model" class="tag inside" data-route="0"><b>−2</b> <span data-en="Flesh">Meyve eti</span></a>
+          <a href="#model" class="tag outside" data-route="1"><b>+2</b> <span data-en="Branch">Dal</span></a>
+          <a href="#model" class="tag time" data-route="2"><b>^2</b> <span data-en="Today">Bugün</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="model">
+      <div class="wrap">
+        <div class="eyebrow"><b>01</b><span data-en="The apple example">Elma örneği</span></div>
+        <h2 data-en="What does MimLine do?">MimLine ne yapar?</h2>
+        <div class="split">
+          <div>
+            <p data-en="Start with an apple (1). You decide what each direction means. Here, − leads inside the apple, + leads out to its surroundings, and ^ follows it through time. The first target in each direction is 2.">Başlangıç noktamız bir elma (1). Yönlerin anlamını biz belirliyoruz. Bu örnekte − elmanın içine, + çevresine, ^ ise zamanda ileriye götürüyor. Her yönde ilk hedefe 2 diyoruz.</p>
+            <p data-en="We give each target a name in Python. Choose a question to see which name MimLine returns for that direction and target number.">Her hedefe Python’da bir isim veriyoruz. Bir soru seçin ve MimLine’ın o yön ve hedef numarası için hangi ismi döndürdüğüne bakın.</p>
+            <div class="choices" role="group" aria-label="Cihet / Direction">
+              <button class="inside" data-route="0" aria-pressed="true"><b>−</b><span data-en="What makes up the apple?">Elma nelerden oluşur?</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+              <button class="outside" data-route="1" aria-pressed="false"><b>+</b><span data-en="What supports it?">Neye bağlıdır?</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+              <button class="time" data-route="2" aria-pressed="false"><b>^</b><span data-en="How does it change?">Zamanla nasıl değişir?</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+          <div id="path" class="panel inside" aria-live="polite">
+            <ol class="route"></ol>
+            <div class="terminal"><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg><code></code><samp></samp></div>
+          </div>
+        </div>
+        <details>
+          <summary data-en="Do three directions need three opposites?">Üç cihet varsa karşıtları nerede?</summary>
+          <div class="split geometry">
+            <p data-en="Rays at 46°, 75° and 160° share the same two coordinates. The opposite of 46° is 226°, which is absent. Calling 75° minus does not make it the opposite of 46°.">Bir düzlemde 46°, 75° ve 160° doğrultularının her biri ayrı bir cihet olabilir. Üçü de aynı iki koordinatı kullanır. 46° yönünün tam karşısı 226° olur. Bu açı kümede yok. Üstelik 75° yönüne − yazmamız onu 46° yönünün karşıtı yapmaz.</p>
+            <img src="./directions.svg" alt="+ 46°, − 75°, ^ 160°" width="820" height="320" loading="lazy">
+          </div>
+        </details>
+        <details>
+          <summary data-en="Why is zero the horizon?">Sıfır neden ufuktur?</summary>
+          <div class="horizon">0 ··· −4 ← −3 ← −2 ← <strong>1</strong> → +2 → +3 → +4 ··· 0</div>
+          <p data-en="Counting begins at 1. Zero has no place among the steps. The same 0 marks the horizon toward which functions extend in every direction. Repeating the symbol at both edges creates no connection or cycle.">Çizgide saymaya 1 ile başlarız. 0 adımlar arasında yer almaz. Her cihette fonksiyonlarla uzandığımız ufku aynı 0 ile gösteririz. İki uçta aynı işaretin görünmesi bir uçtan diğerine geçiş ya da döngü tanımlamaz.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter" id="moves">
+      <div class="wrap">
+        <div class="eyebrow"><b>02</b><span data-en="Movement rules">Hareket kuralları</span></div>
+        <h2 data-en="When does the previous step matter?">Önceki adım sonucu nasıl değiştirir?</h2>
+        <div class="split">
+          <div>
+            <div class="switch" role="group" aria-label="Atılım / Move">
+              <button aria-pressed="true" data-en="Direct">Adil</button>
+              <button aria-pressed="false" data-en="Sequential">Ardışık</button>
+              <button aria-pressed="false" data-en="Mixed">Karma</button>
+            </div>
+            <div class="descriptions">
+              <p data-en="This example assigns numbers to targets. For +4, a direct move reads the value at 4 and returns 2. Switch to Sequential to see why the same target gives 9.">Bu kez hedeflere sayılar verdik. Adil atılımda MimLine, +4 için doğrudan 4 numaralı değeri okur ve 2 döndürür. Ardışık seçeneğine geçip aynı hedefte sonucun neden 9 olduğunu görebilirsiniz.</p>
+              <p hidden data-en="Here each move adds the next value to the previous result. Start with 6 at +2, add 1 at +3 to get 7, then add 2 at +4 to get 9. You choose the rule.">Bu örnekte her adımda yeni değeri önceki sonuca ekliyoruz. +2’de 6 ile başlıyoruz. +3’te 1 ekleyip 7’ye, +4’te 2 ekleyip 9’a ulaşıyoruz. Toplama kuralını biz seçtik.</p>
+              <p hidden data-en="A route can use both rules. In this separate example, +2 and +4 start from the origin and return ten times the target number. Other moves add the number to the previous result, or subtract it for −.">Aynı rotada iki yöntemi de kullanabiliriz. Bu ayrı örnekte +2 ve +4 başlangıçtan hesaplanır ve hedef numarasının on katını verir. Diğer adımlarda hedef numarasını önceki sonuca ekleriz, − yönünde ise çıkarırız.</p>
+            </div>
+            <a class="text-link" href="https://github.com/El-Baca-Org/MimLine/blob/master/README.tr.md#moves" data-readme><span data-en="Python examples">Python örnekleri</span><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+          </div>
+          <div class="panel computation" aria-live="polite">
+            <div class="entry"><span></span><code></code></div>
+            <div class="steps"></div>
+            <div class="terminal"><code></code><samp></samp></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="experiment">
+      <div class="wrap">
+        <div class="eyebrow"><b>03</b><span data-en="Robot search experiment">Robotla arama deneyi</span></div>
+        <h2 data-en="Does following a clue shorten the search?">İpucunu izlemek yolu kısaltır mı?</h2>
+        <div class="split">
+          <div>
+            <p data-en="In this simulation the three directions now stand for corridors. A robot starts at their junction and searches the 6-unit corridor first. If it comes up empty, a clue points to one of the other two corridors.">Bu simülasyonda başlangıç noktası üç koridorun birleştiği yer. Elma örneğindeki yön işaretleri bu kez koridorları gösteriyor. Robot önce 6 birimlik koridoru tarıyor. Hedefi bulamazsa kalan iki koridordan birini işaret eden bir ipucu alıyor.</p>
+            <div class="rays" aria-label="6, 10, 14">
+              <div class="outside"><b>+</b><i style="--length:6"></i>6</div>
+              <div class="inside"><b>−</b><i style="--length:10"></i>10</div>
+              <div class="time"><b>^</b><i style="--length:14"></i>14</div>
+            </div>
+            <p data-en="MimLine generates the steps for each search rule. The experiment adds up the distance, including backtracking. Change the accuracy of the clue to compare the average distances.">MimLine her arama kuralı için robotun adımlarını üretir. Deney kodu, geri dönüşler dahil toplam yolu hesaplar. İpucunun doğruluğunu değiştirerek ortalama yolun nasıl değiştiğini görebilirsiniz.</p>
+          </div>
+          <div class="panel experiment">
+            <div class="accuracy">
+              <span id="cue" data-en="Cue accuracy">İpucunun doğruluğu</span>
+              <div class="switch" role="group" aria-labelledby="cue">
+                <button aria-pressed="false" data-en="25%">%25</button>
+                <button aria-pressed="false" data-en="50%">%50</button>
+                <button aria-pressed="true" data-en="75%">%75</button>
+                <button aria-pressed="false" data-en="100%">%100</button>
+              </div>
+            </div>
+            <div class="chart" aria-live="polite">
+              <h3 data-en="Weighted mean travel across all targets">Tüm hedefler için beklenen yol uzunluğu</h3>
+              <div class="bar-row"><span data-en="Short first">Kısa kolu seç</span><output></output><div><i></i></div></div>
+              <div class="bar-row"><span data-en="Follow cue">İpucunu izle</span><output></output><div><i></i></div></div>
+              <div class="bar-row"><span data-en="Account for reliability">Güvenilirliği hesaba kat</span><output></output><div><i></i></div></div>
+              <p class="result"></p>
+            </div>
+          </div>
+        </div>
+        <details>
+          <summary data-en="How can the same target take 33 units or 13 to reach?">Robot aynı hedefe nasıl 33 yerine 13 birimde ulaşır?</summary>
+          <p data-en="Put the target one step into the 14-unit corridor. Checking the first corridor and coming back costs 12 units. Trying the shorter corridor next adds a 20-unit round trip before the final step, for 33 units in all. A correct clue sends the robot straight to the target after the first 12 units, for a total of 13.">Hedef, 14 birimlik koridorun ilk adımında olsun. Robotun ilk koridoru tarayıp dönmesi 12 birim tutar. Sonra kısa koridoru da tarayıp dönerse 20 birim daha gider. Hedefe son bir adımda ulaşır ve toplam yol 33 olur. Doğru ipucunu izlerse ilk 12 birimden sonra tek adım yeter. Toplam yol 13 olur.</p>
+        </details>
+        <details>
+          <summary data-en="What does the experiment establish?">Deney neyi gösteriyor?</summary>
+          <p data-en="The target is equally likely to be in each corridor. Every position in the chosen corridor is equally likely. The chart averages travel over all 30 target positions and both possible clues, weighting each outcome by its probability.">Hedefin her koridorda bulunma olasılığı 1/3. Koridor seçildikten sonra her konum eşit olasılıklı. Grafik, 30 olası hedef konumu ve iki olası ipucu için yol uzunluklarını gerçekleşme olasılıklarına göre ağırlıklandırarak gösteriyor.</p>
+          <p data-en="It measures policy effects in a fixed setting. Direct and mixed representations of the same itinerary had equal travel costs. It establishes neither general superiority over other search methods nor a new number theory.">Sabit bir düzende karar politikasının etkisini ölçüyor. Aynı rotanın adil ve karma gösterimleri aynı yol maliyetini verdi. Başka arama algoritmalarına karşı genel bir üstünlük veya yeni bir sayı teorisi kanıtı sunmuyor.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter" id="start">
+      <div class="wrap">
+        <div class="eyebrow"><b>04</b><span>Python 3.8+</span></div>
+        <h2 data-en="Quick start">Hızlı başlangıç</h2>
+        <div class="split">
+          <div>
+            <p data-en="Use Python 3.8 or later. The examples use only the standard library. Start Python in the repository root and query three targets.">Python 3.8 veya üzeri yeterli. Örnekler yalnızca standart kütüphaneyi kullanır. Depo kökünde Python’u açıp ilk üç hedefi sorgulayın.</p>
+            <div class="commands">
+              <code>git clone https://github.com/El-Baca-Org/MimLine.git<br>cd MimLine</code>
+            </div>
+          </div>
+          <div class="panel snippet">
+            <div class="snippet-head">
+              <span><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg>Python</span>
+              <button id="copy-code"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-en="Copy" aria-live="polite">Kopyala</span></button>
+            </div>
+            <pre><code></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="resources">
+      <div class="wrap">
+        <h2 data-en="Resources">Kaynaklar</h2>
+        <div class="resources">
+          <a href="https://github.com/El-Baca-Org/MimLine/blob/master/README.tr.md" data-readme>README</a>
+          <a href="https://github.com/El-Baca-Org/MimLine/blob/master/research/model.tr.md" data-en="Conceptual model (TR)">Kavramsal model</a>
+          <a href="https://github.com/El-Baca-Org/MimLine/blob/master/research/paper.md" data-en="Manuscript (EN)">Makale taslağı (EN)</a>
+          <a href="https://github.com/El-Baca-Org/MimLine/blob/master/research/experiment.py" data-en="Experiment code">Deney kodu</a>
+          <a href="https://github.com/El-Baca-Org/MimLine/blob/master/research/results.csv" data-en="Results (CSV)">Sonuçlar (CSV)</a>
+          <a href="https://github.com/El-Baca-Org/MimLine/blob/master/README.tr.md#faq" data-readme data-en="FAQ">Sık sorulanlar</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="./mark.svg" width="28" height="28" alt="">MimLine</a>
+    <a href="https://github.com/El-Baca-Org/MimLine">El-Baca-Org / MimLine</a>
+    <a href="https://github.com/El-Baca-Org/MimLine/blob/master/README.tr.md#lisans" data-readme data-en="T1 License">T1 Lisansı</a>
+  </footer>
+</body>
+</html>
